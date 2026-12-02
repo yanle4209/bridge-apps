@@ -1,5 +1,5 @@
 name: factura_rapida
-description: "Base template for small offline-first Android tools."
+description: "Factura Rápida — facturas en PDF sin conexión, para Android."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -28,3 +28,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/fonts/

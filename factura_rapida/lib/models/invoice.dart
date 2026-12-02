@@ -7,6 +7,36 @@ extension CurrencyX on Currency {
   String get symbol => this == Currency.usd ? '\$' : 'RD\$';
 }
 
+extension TaxTypeX on TaxType {
+  String label(bool isEs) {
+    switch (this) {
+      case TaxType.itbis:
+        return 'ITBIS (RD)';
+      case TaxType.iva:
+        return 'IVA';
+      case TaxType.salesTax:
+        return 'Sales Tax (USA)';
+      case TaxType.custom:
+        return isEs ? 'Personalizado' : 'Custom';
+    }
+  }
+
+  double get defaultRate {
+    switch (this) {
+      case TaxType.itbis:
+        return 18;
+      case TaxType.iva:
+        return 16;
+      case TaxType.salesTax:
+        return 7;
+      case TaxType.custom:
+        return 0;
+    }
+  }
+}
+
+double roundMoney(double value) => (value * 100).roundToDouble() / 100;
+
 class InvoiceItem {
   InvoiceItem({this.description = '', this.quantity = 1, this.unitPrice = 0});
 
@@ -14,19 +44,33 @@ class InvoiceItem {
   double quantity;
   double unitPrice;
 
-  double get total => quantity * unitPrice;
+  double get total => roundMoney(quantity * unitPrice);
+
+  Map<String, dynamic> toJson() => {
+    'description': description,
+    'quantity': quantity,
+    'unitPrice': unitPrice,
+  };
+
+  factory InvoiceItem.fromJson(Map<String, dynamic> json) => InvoiceItem(
+    description: json['description'] as String? ?? '',
+    quantity: (json['quantity'] as num?)?.toDouble() ?? 0,
+    unitPrice: (json['unitPrice'] as num?)?.toDouble() ?? 0,
+  );
 }
 
 class Invoice {
   Invoice({
     this.clientName = '',
     this.clientTaxId = '',
-    this.items = const [],
+    List<InvoiceItem>? items,
     this.taxType = TaxType.itbis,
     this.taxRate = 18,
     this.currency = Currency.usd,
     this.notes = '',
-  });
+    DateTime? createdAt,
+  }) : items = items ?? [],
+       createdAt = createdAt ?? DateTime.now();
 
   String clientName;
   String clientTaxId;
@@ -35,8 +79,40 @@ class Invoice {
   double taxRate;
   Currency currency;
   String notes;
+  DateTime createdAt;
 
-  double get subtotal => items.fold(0, (s, i) => s + i.total);
-  double get taxAmount => subtotal * (taxRate / 100);
-  double get total => subtotal + taxAmount;
+  double get subtotal =>
+      roundMoney(items.fold<double>(0, (sum, item) => sum + item.total));
+  double get taxAmount => roundMoney(subtotal * (taxRate / 100));
+  double get total => roundMoney(subtotal + taxAmount);
+
+  Map<String, dynamic> toJson() => {
+    'clientName': clientName,
+    'clientTaxId': clientTaxId,
+    'items': items.map((item) => item.toJson()).toList(),
+    'taxType': taxType.name,
+    'taxRate': taxRate,
+    'currency': currency.name,
+    'notes': notes,
+    'createdAt': createdAt.toIso8601String(),
+  };
+
+  factory Invoice.fromJson(Map<String, dynamic> json) => Invoice(
+    clientName: json['clientName'] as String? ?? '',
+    clientTaxId: json['clientTaxId'] as String? ?? '',
+    items: (json['items'] as List<dynamic>? ?? const [])
+        .map((item) => InvoiceItem.fromJson(item as Map<String, dynamic>))
+        .toList(),
+    taxType: TaxType.values.firstWhere(
+      (type) => type.name == json['taxType'],
+      orElse: () => TaxType.itbis,
+    ),
+    taxRate: (json['taxRate'] as num?)?.toDouble() ?? 18,
+    currency: Currency.values.firstWhere(
+      (c) => c.name == json['currency'],
+      orElse: () => Currency.usd,
+    ),
+    notes: json['notes'] as String? ?? '',
+    createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
+  );
 }

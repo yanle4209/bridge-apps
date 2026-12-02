@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 class AppTheme {
   static ThemeData light(Color seed) {
-    final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light);
+    final scheme = ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: Brightness.light,
+    );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
@@ -19,7 +22,10 @@ class AppTheme {
   }
 
   static ThemeData dark(Color seed) {
-    final scheme = ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark);
+    final scheme = ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: Brightness.dark,
+    );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,

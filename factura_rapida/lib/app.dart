@@ -1,14 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/storage/invoice_store.dart';
 import 'core/storage/settings_store.dart';
 import 'core/theme/app_theme.dart';
 import 'features/invoice/invoice_form_screen.dart';
 import 'l10n/app_strings.dart';
 
 class App extends StatefulWidget {
-  const App({super.key, required this.settings});
+  const App({super.key, required this.settings, required this.invoiceStore});
 
   final SettingsStore settings;
+  final InvoiceStore invoiceStore;
 
   @override
   State<App> createState() => _AppState();
@@ -43,7 +45,10 @@ class _AppState extends State<App> {
         AppStrings.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
-      home: const InvoiceFormScreen(),
+      home: InvoiceFormScreen(
+        settings: widget.settings,
+        store: widget.invoiceStore,
+      ),
     );
   }
 }

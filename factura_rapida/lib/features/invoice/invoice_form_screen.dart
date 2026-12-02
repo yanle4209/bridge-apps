@@ -1,13 +1,25 @@
-import 'package:intl/intl.dart';
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:printing/printing.dart';
 
+import '../../core/format/money.dart';
 import '../../core/pdf/invoice_pdf.dart';
+import '../../core/storage/invoice_store.dart';
+import '../../core/storage/settings_store.dart';
 import '../../l10n/app_strings.dart';
 import '../../models/invoice.dart';
+import '../settings/settings_screen.dart';
 
 class InvoiceFormScreen extends StatefulWidget {
-  const InvoiceFormScreen({super.key});
+  const InvoiceFormScreen({
+    super.key,
+    required this.settings,
+    required this.store,
+  });
+
+  final SettingsStore settings;
+  final InvoiceStore store;
 
   @override
   State<InvoiceFormScreen> createState() => _InvoiceFormScreenState();
@@ -15,12 +27,14 @@ class InvoiceFormScreen extends StatefulWidget {
 
 class _ItemControllers {
   _ItemControllers({String desc = '', String qty = '1', String price = ''})
-      : desc = TextEditingController(text: desc),
-        qty = TextEditingController(text: qty),
-        price = TextEditingController(text: price);
+    : desc = TextEditingController(text: desc),
+      qty = TextEditingController(text: qty),
+      price = TextEditingController(text: price);
+
   final TextEditingController desc;
   final TextEditingController qty;
   final TextEditingController price;
+
   void dispose() {
     desc.dispose();
     qty.dispose();
@@ -29,29 +43,65 @@ class _ItemControllers {
 }
 
 class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
-  final _formKey = GlobalKey<FormState>();
   final _clientCtrl = TextEditingController();
   final _taxIdCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
   final _taxRateCtrl = TextEditingController(text: '18');
 
+  final List<_ItemControllers> _items = [];
+
   Currency _currency = Currency.usd;
   TaxType _taxType = TaxType.itbis;
-  final List<_ItemControllers> _items = [_ItemControllers()];
+  late DateTime _createdAt;
+  Timer? _saveTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _createdAt = DateTime.now();
+
+    final draft = widget.store.load();
+    if (draft != null) {
+      _createdAt = draft.createdAt;
+      _clientCtrl.text = draft.clientName;
+      _taxIdCtrl.text = draft.clientTaxId;
+      _notesCtrl.text = draft.notes;
+      _taxRateCtrl.text = _formatNumber(draft.taxRate);
+      _currency = draft.currency;
+      _taxType = draft.taxType;
+      for (final item in draft.items) {
+        _items.add(
+          _ItemControllers(
+            desc: item.description,
+            qty: _formatNumber(item.quantity),
+            price: _formatNumber(item.unitPrice),
+          ),
+        );
+      }
+    }
+    if (_items.isEmpty) _items.add(_ItemControllers());
+  }
 
   @override
   void dispose() {
+    _saveTimer?.cancel();
     _clientCtrl.dispose();
     _taxIdCtrl.dispose();
     _notesCtrl.dispose();
     _taxRateCtrl.dispose();
-    for (final i in _items) {
-      i.dispose();
+    for (final item in _items) {
+      item.dispose();
     }
     super.dispose();
   }
 
-  double _parse(String v) => double.tryParse(v.replaceAll(',', '.')) ?? 0;
+  static String _formatNumber(double value) {
+    if (value == value.roundToDouble()) return value.toStringAsFixed(0);
+    return value.toString();
+  }
+
+  double _parse(String value) =>
+      double.tryParse(value.replaceAll(',', '.')) ?? 0;
 
   Invoice _buildInvoice() {
     return Invoice(
@@ -61,214 +111,308 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
       taxType: _taxType,
       taxRate: _parse(_taxRateCtrl.text),
       notes: _notesCtrl.text.trim(),
+      createdAt: _createdAt,
       items: _items
-          .map((c) => InvoiceItem(
-                description: c.desc.text.trim(),
-                quantity: _parse(c.qty.text),
-                unitPrice: _parse(c.price.text),
-              ))
+          .map(
+            (item) => InvoiceItem(
+              description: item.desc.text.trim(),
+              quantity: _parse(item.qty.text),
+              unitPrice: _parse(item.price.text),
+            ),
+          )
           .toList(),
     );
   }
 
-  void _onTaxTypeChanged(TaxType? t) {
-    if (t == null) return;
+  void _onChanged() {
+    setState(() {});
+    _scheduleSave();
+  }
+
+  void _scheduleSave() {
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+      widget.store.save(_buildInvoice());
+    });
+  }
+
+  void _onTaxTypeChanged(TaxType? type) {
+    if (type == null) return;
     setState(() {
-      _taxType = t;
-      switch (t) {
-        case TaxType.itbis:
-          _taxRateCtrl.text = '18';
-          break;
-        case TaxType.iva:
-          _taxRateCtrl.text = '16';
-          break;
-        case TaxType.salesTax:
-          _taxRateCtrl.text = '7';
-          break;
-        case TaxType.custom:
-          break;
+      _taxType = type;
+      if (type != TaxType.custom) {
+        _taxRateCtrl.text = _formatNumber(type.defaultRate);
       }
+    });
+    _scheduleSave();
+  }
+
+  Future<void> _clearDraft() async {
+    final s = AppStrings.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(s.clearDraft),
+        content: Text(s.discardQuestion),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(s.discard),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    await widget.store.clear();
+    if (!mounted) return;
+    setState(() {
+      _clientCtrl.clear();
+      _taxIdCtrl.clear();
+      _notesCtrl.clear();
+      _taxRateCtrl.text = '18';
+      _currency = Currency.usd;
+      _taxType = TaxType.itbis;
+      _createdAt = DateTime.now();
+      for (final item in _items) {
+        item.dispose();
+      }
+      _items
+        ..clear()
+        ..add(_ItemControllers());
     });
   }
 
   Future<void> _generate() async {
     final s = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
     if (_clientCtrl.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.missingClient)));
+      messenger.showSnackBar(SnackBar(content: Text(s.missingClient)));
       return;
     }
-    if (_items.every((c) => c.desc.text.trim().isEmpty)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.emptyItems)));
+    if (_items.every((item) => item.desc.text.trim().isEmpty)) {
+      messenger.showSnackBar(SnackBar(content: Text(s.emptyItems)));
       return;
     }
+    for (final item in _items) {
+      if (_parse(item.qty.text) <= 0 || _parse(item.price.text) < 0) {
+        messenger.showSnackBar(SnackBar(content: Text(s.invalidNumber)));
+        return;
+      }
+    }
+    final rate = _parse(_taxRateCtrl.text);
+    if (rate < 0 || rate > 100) {
+      messenger.showSnackBar(SnackBar(content: Text(s.invalidNumber)));
+      return;
+    }
+
     final invoice = _buildInvoice();
-    final doc = await InvoicePdf.build(invoice, appTitle: s.appTitle, isEs: s.isEs);
+    _saveTimer?.cancel();
+    await widget.store.save(invoice);
+
+    final doc = await InvoicePdf.build(invoice, s);
     final bytes = await doc.save();
-    final filename = 'factura_${invoice.clientName.replaceAll(' ', '_')}.pdf';
-    await Printing.sharePdf(bytes: bytes, filename: filename);
+    final safeName = invoice.clientName
+        .replaceAll(RegExp(r'[^\w\s-]'), '')
+        .replaceAll(' ', '_');
+    await Printing.sharePdf(bytes: bytes, filename: 'factura_$safeName.pdf');
   }
 
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     final invoice = _buildInvoice();
-    final money = NumberFormat.simpleCurrency(name: invoice.currency.code);
+    final money = Money(invoice.currency, isEs: s.isEs);
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.homeTitle)),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            TextFormField(
-              controller: _clientCtrl,
-              decoration: InputDecoration(labelText: s.clientName),
-              onChanged: (_) => setState(() {}),
+      appBar: AppBar(
+        title: Text(s.homeTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.note_add_outlined),
+            tooltip: s.clearDraft,
+            onPressed: _clearDraft,
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: s.settings,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SettingsScreen(settings: widget.settings),
+              ),
             ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _taxIdCtrl,
-              decoration: InputDecoration(labelText: s.clientTaxId),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: DropdownButtonFormField<Currency>(
-                    initialValue: _currency,
-                    decoration: InputDecoration(labelText: s.currency),
-                    items: Currency.values
-                        .map((c) => DropdownMenuItem(value: c, child: Text(c.code)))
-                        .toList(),
-                    onChanged: (v) => setState(() => _currency = v ?? _currency),
-                  ),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          TextField(
+            controller: _clientCtrl,
+            decoration: InputDecoration(labelText: s.clientName),
+            onChanged: (_) => _onChanged(),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _taxIdCtrl,
+            decoration: InputDecoration(labelText: s.clientTaxId),
+            onChanged: (_) => _scheduleSave(),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<Currency>(
+                  initialValue: _currency,
+                  decoration: InputDecoration(labelText: s.currency),
+                  items: Currency.values
+                      .map(
+                        (c) => DropdownMenuItem(value: c, child: Text(c.code)),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() => _currency = value);
+                    _scheduleSave();
+                  },
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButtonFormField<TaxType>(
-                    initialValue: _taxType,
-                    decoration: InputDecoration(labelText: s.taxType),
-                    items: TaxType.values
-                        .map((t) => DropdownMenuItem(
-                              value: t,
-                              child: Text(_taxLabel(s, t)),
-                            ))
-                        .toList(),
-                    onChanged: _onTaxTypeChanged,
-                  ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: DropdownButtonFormField<TaxType>(
+                  initialValue: _taxType,
+                  decoration: InputDecoration(labelText: s.taxType),
+                  items: TaxType.values
+                      .map(
+                        (type) => DropdownMenuItem(
+                          value: type,
+                          child: Text(type.label(s.isEs)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: _onTaxTypeChanged,
                 ),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 80,
-                  child: TextFormField(
-                    controller: _taxRateCtrl,
-                    decoration: InputDecoration(labelText: s.taxRate),
-                    keyboardType: TextInputType.number,
-                    onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 80,
+                child: TextField(
+                  controller: _taxRateCtrl,
+                  decoration: InputDecoration(labelText: s.taxRate),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
+                  onChanged: (_) => _onChanged(),
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(s.items, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            ..._items.asMap().entries.map((e) {
-              final i = e.key;
-              final c = e.value;
-              return Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Column(
-                    children: [
-                      TextFormField(
-                        controller: c.desc,
-                        decoration: InputDecoration(labelText: s.description),
-                        onChanged: (_) => setState(() {}),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              controller: c.qty,
-                              decoration: InputDecoration(labelText: s.quantity),
-                              keyboardType: TextInputType.number,
-                              onChanged: (_) => setState(() {}),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(s.items, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          ..._items.asMap().entries.map((entry) {
+            final index = entry.key;
+            final item = entry.value;
+            return Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: item.desc,
+                      decoration: InputDecoration(labelText: s.description),
+                      onChanged: (_) => _onChanged(),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: item.qty,
+                            decoration: InputDecoration(labelText: s.quantity),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
                             ),
+                            onChanged: (_) => _onChanged(),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: TextFormField(
-                              controller: c.price,
-                              decoration: InputDecoration(labelText: s.unitPrice),
-                              keyboardType: TextInputType.number,
-                              onChanged: (_) => setState(() {}),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: item.price,
+                            decoration: InputDecoration(labelText: s.unitPrice),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
                             ),
+                            onChanged: (_) => _onChanged(),
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: _items.length > 1
-                                ? () {
-                                    setState(() {
-                                      final removed = _items.removeAt(i);
-                                      removed.dispose();
-                                    });
-                                  }
-                                : null,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          tooltip: s.cancel,
+                          onPressed: _items.length > 1
+                              ? () {
+                                  setState(() {
+                                    final removed = _items.removeAt(index);
+                                    removed.dispose();
+                                  });
+                                  _scheduleSave();
+                                }
+                              : null,
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              );
-            }),
-            TextButton.icon(
-              onPressed: () => setState(() => _items.add(_ItemControllers())),
-              icon: const Icon(Icons.add),
-              label: Text(s.addItem),
-            ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _notesCtrl,
-              decoration: InputDecoration(labelText: s.notes),
-              maxLines: 2,
-            ),
-            const SizedBox(height: 16),
-            _Totals(invoice: invoice, money: money, s: s),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _generate,
-              icon: const Icon(Icons.picture_as_pdf),
-              label: Text(s.generatePdf),
-            ),
-          ],
-        ),
+              ),
+            );
+          }),
+          TextButton.icon(
+            onPressed: () {
+              setState(() => _items.add(_ItemControllers()));
+              _scheduleSave();
+            },
+            icon: const Icon(Icons.add),
+            label: Text(s.addItem),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _notesCtrl,
+            decoration: InputDecoration(labelText: s.notes),
+            maxLines: 2,
+            onChanged: (_) => _scheduleSave(),
+          ),
+          const SizedBox(height: 16),
+          _Totals(invoice: invoice, money: money, strings: s),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: _generate,
+            icon: const Icon(Icons.picture_as_pdf),
+            label: Text(s.generatePdf),
+          ),
+        ],
       ),
     );
-  }
-
-  String _taxLabel(AppStrings s, TaxType t) {
-    switch (t) {
-      case TaxType.itbis:
-        return s.itbis;
-      case TaxType.iva:
-        return s.iva;
-      case TaxType.salesTax:
-        return s.salesTax;
-      case TaxType.custom:
-        return s.custom;
-    }
   }
 }
 
 class _Totals extends StatelessWidget {
-  const _Totals({required this.invoice, required this.money, required this.s});
+  const _Totals({
+    required this.invoice,
+    required this.money,
+    required this.strings,
+  });
+
   final Invoice invoice;
-  final NumberFormat money;
-  final AppStrings s;
+  final Money money;
+  final AppStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -277,23 +421,36 @@ class _Totals extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
-            _row(s.subtotal, money.format(invoice.subtotal)),
-            _row(s.taxAmount, money.format(invoice.taxAmount)),
+            _row(strings.subtotal, money.format(invoice.subtotal)),
+            _row(
+              '${invoice.taxType.label(strings.isEs)} (${_rate(invoice.taxRate)}%)',
+              money.format(invoice.taxAmount),
+            ),
             const Divider(),
-            _row(s.total, money.format(invoice.total), bold: true),
+            _row(strings.total, money.format(invoice.total), bold: true),
           ],
         ),
       ),
     );
   }
 
+  static String _rate(double value) {
+    if (value == value.roundToDouble()) return value.toStringAsFixed(0);
+    return value.toStringAsFixed(2);
+  }
+
   Widget _row(String label, String value, {bool bold = false}) {
-    final style = bold ? const TextStyle(fontWeight: FontWeight.bold, fontSize: 16) : null;
+    final style = bold
+        ? const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)
+        : null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [Text(label, style: style), Text(value, style: style)],
+        children: [
+          Expanded(child: Text(label, style: style)),
+          Text(value, style: style),
+        ],
       ),
     );
   }

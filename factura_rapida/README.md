@@ -1,17 +1,31 @@
-# app_template
+# factura_rapida
 
-A new Flutter project.
+Factura Rápida — crea facturas y compártelas en PDF sin conexión, en Android.
 
-## Getting Started
+## Funcionalidad
 
-This project is a starting point for a Flutter application.
+- Cliente, RNC/Tax ID opcional, notas.
+- Moneda USD (US$) o DOP (RD$).
+- Impuesto configurable: ITBIS 18 %, IVA 16 %, Sales Tax 7 % o tasa personalizada.
+- Ítems con cantidad y precio; subtotal, impuesto y total redondeados a 2 decimales.
+- PDF A4 en el idioma de la app, compartido con la hoja del sistema (`printing`).
+- Borrador autoguardado: al reabrir la app se recupera la factura en curso.
+- Ajustes de tema (sistema/claro/oscuro) e idioma (español/inglés), persistentes.
 
-A few resources to get you started if this is your first Flutter project:
+## Desarrollo
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```sh
+/home/yanlerod/flutter/bin/flutter pub get
+/home/yanlerod/flutter/bin/flutter analyze
+/home/yanlerod/flutter/bin/flutter test
+/home/yanlerod/flutter/bin/flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Estructura
+
+- `lib/models/invoice.dart` — modelo, impuestos, redondeo y serialización JSON.
+- `lib/core/format/money.dart` — formato de moneda compartido por UI y PDF.
+- `lib/core/pdf/invoice_pdf.dart` — composición del PDF.
+- `lib/core/storage/` — ajustes y borrador con `shared_preferences`.
+- `lib/features/invoice/` — formulario de factura.
+- `lib/l10n/app_strings.dart` — textos es/en y etiquetas de impuestos.
