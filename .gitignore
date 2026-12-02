@@ -1,0 +1,29 @@
+# Artefactos de build y estado local de Flutter
+build/
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+coverage/
+*.log
+app.*.symbols
+app.*.map.json
+.widget_preview/
+
+# Android / Gradle
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+*.jks
+*.keystore
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Sistema
+.DS_Store
