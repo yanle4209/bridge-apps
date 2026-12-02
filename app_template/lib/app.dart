@@ -43,7 +43,7 @@ class _AppState extends State<App> {
         AppStrings.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
-      home: const HomeScreen(),
+      home: HomeScreen(settings: widget.settings),
     );
   }
 }

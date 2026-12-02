@@ -1,17 +1,36 @@
 # app_template
 
-A new Flutter project.
+Plantilla base para apps Android offline-first hechas con Flutter y Material 3.
 
-## Getting Started
+## Qué incluye
 
-This project is a starting point for a Flutter application.
+- Tema claro/oscuro generado desde un color semilla (`lib/core/theme/app_theme.dart`).
+- Ajustes persistentes con `shared_preferences` (`lib/core/storage/settings_store.dart`):
+  tema, idioma y color semilla.
+- i18n propio español/inglés (`lib/l10n/app_strings.dart`), sin generador de código.
+- Dependencias listas para PDF, impresión, compartir y archivos:
+  `pdf`, `printing`, `share_plus`, `path_provider`, `intl`.
+- Pruebas de humo en `test/app_smoke_test.dart`.
 
-A few resources to get you started if this is your first Flutter project:
+## Crear una app nueva
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+No copies esta carpeta a mano. Desde la raíz del workspace:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+./new_app.sh mi_app --display "Mi App" --package com.yanle.mi_app
+```
+
+El script renombra paquete, `applicationId`, `namespace`, `MainActivity.kt`, label de
+Android, README, descripción del `pubspec.yaml` y los imports `package:app_template/`,
+elimina restos de IDE y ejecuta `flutter pub get`.
+
+Opciones: `--color 0xFFRRGGBB`, `--variant core|monetized`, `--target <dir>`, `--force`.
+
+## Comandos
+
+```sh
+/home/yanlerod/flutter/bin/flutter pub get
+/home/yanlerod/flutter/bin/flutter analyze
+/home/yanlerod/flutter/bin/flutter test
+/home/yanlerod/flutter/bin/flutter build apk --release
+```

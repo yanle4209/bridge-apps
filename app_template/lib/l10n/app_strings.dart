@@ -18,6 +18,9 @@ class AppStrings {
   String get settings => isEs ? 'Ajustes' : 'Settings';
   String get language => isEs ? 'Idioma' : 'Language';
   String get theme => isEs ? 'Tema' : 'Theme';
+  String get themeSystem => isEs ? 'Sistema' : 'System';
+  String get themeLight => isEs ? 'Claro' : 'Light';
+  String get themeDark => isEs ? 'Oscuro' : 'Dark';
   String get spanish => 'Español';
   String get english => 'English';
 }
