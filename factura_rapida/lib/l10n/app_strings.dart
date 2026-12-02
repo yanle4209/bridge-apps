@@ -17,6 +17,7 @@ class AppStrings {
 
   // Generales
   String get appTitle => isEs ? 'Factura Rápida' : 'Quick Invoice';
+  String get welcome => isEs ? 'Bienvenido' : 'Welcome';
   String get homeTitle => isEs ? 'Nueva factura' : 'New invoice';
   String get settings => isEs ? 'Ajustes' : 'Settings';
   String get language => isEs ? 'Idioma' : 'Language';

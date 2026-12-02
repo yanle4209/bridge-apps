@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/storage/invoice_store.dart';
 import 'core/storage/settings_store.dart';
 import 'core/theme/app_theme.dart';
-import 'features/invoice/invoice_form_screen.dart';
+import 'features/splash/splash_screen.dart';
 import 'l10n/app_strings.dart';
 
 class App extends StatefulWidget {
@@ -45,9 +45,9 @@ class _AppState extends State<App> {
         AppStrings.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
-      home: InvoiceFormScreen(
+      home: SplashScreen(
         settings: widget.settings,
-        store: widget.invoiceStore,
+        invoiceStore: widget.invoiceStore,
       ),
     );
   }
