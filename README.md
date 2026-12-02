@@ -15,7 +15,8 @@ Fábrica de apps Android offline-first hechas con Flutter y Material 3.
 
 - Flutter 3.50+ (Dart 3.14+). En esta máquina está en `/home/yanlerod/flutter`;
   el ejecutable es `/home/yanlerod/flutter/bin/flutter`.
-- Android SDK en `$HOME/Android/Sdk` solo si se va a compilar el APK.
+- Android Studio en `/home/yanlerod/android-studio` (comando `studio`).
+- Android SDK en `/home/yanlerod/Android/Sdk` (Android 36 + build-tools 36.0.0).
 
 ## Uso
 

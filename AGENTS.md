@@ -11,7 +11,12 @@ Este directorio contiene apps Flutter offline-first para Android, generadas a pa
 - Generador de apps: `./new_app.sh`
 - Flutter SDK: `/home/yanlerod/flutter` (usar `/home/yanlerod/flutter/bin/flutter` y
   `/home/yanlerod/flutter/bin/dart`; no asumir que está en el `PATH`)
-- Android SDK: `$HOME/Android/Sdk` (si no existe, no hay build de APK, solo analyze/test)
+- Android Studio: `/home/yanlerod/android-studio` (comando `studio` en `~/.local/bin`,
+  también aparece en el menú de aplicaciones)
+- Android SDK: `/home/yanlerod/Android/Sdk` (platform 36, build-tools 36.0.0,
+  platform-tools ya instalados y licencias aceptadas)
+- JDK usado por Gradle: `/home/yanlerod/android-studio/jbr` (configurado con
+  `flutter config --jdk-dir`)
 
 ## Comandos
 
@@ -20,7 +25,10 @@ Este directorio contiene apps Flutter offline-first para Android, generadas a pa
 - Tests: `/home/yanlerod/flutter/bin/flutter test`
 - Formato: `/home/yanlerod/flutter/bin/dart format lib test`
 - Crear una app nueva: `./new_app.sh <nombre> --display "Nombre Visible" --package com.yanle.<nombre>`
-- Build de APK (requiere Android SDK): `/home/yanlerod/flutter/bin/flutter build apk --release`
+- Build de APK: `/home/yanlerod/flutter/bin/flutter build apk --release`
+- Abrir el IDE: `studio` (o `studio .` desde la carpeta del proyecto)
+- Emulador: crear un AVD desde Android Studio (Device Manager); `adb` está en
+  `/home/yanlerod/Android/Sdk/platform-tools/adb`
 
 ## Reglas de código
 
