@@ -49,6 +49,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
   final _taxRateCtrl = TextEditingController(text: '18');
 
   final List<_ItemControllers> _items = [];
+  final _scrollCtrl = ScrollController();
 
   Currency _currency = Currency.usd;
   TaxType _taxType = TaxType.itbis;
@@ -85,6 +86,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
   @override
   void dispose() {
     _saveTimer?.cancel();
+    _scrollCtrl.dispose();
     _clientCtrl.dispose();
     _taxIdCtrl.dispose();
     _notesCtrl.dispose();
@@ -229,6 +231,8 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
     final s = AppStrings.of(context);
     final invoice = _buildInvoice();
     final money = Money(invoice.currency, isEs: s.isEs);
+    // Hueco para que el último contenido no quede bajo la barra del teléfono.
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
 
     return Scaffold(
       appBar: AppBar(
@@ -250,154 +254,168 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextField(
-            controller: _clientCtrl,
-            decoration: InputDecoration(labelText: s.clientName),
-            onChanged: (_) => _onChanged(),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _taxIdCtrl,
-            decoration: InputDecoration(labelText: s.clientTaxId),
-            onChanged: (_) => _scheduleSave(),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: DropdownButtonFormField<Currency>(
-                  initialValue: _currency,
-                  decoration: InputDecoration(labelText: s.currency),
-                  items: Currency.values
-                      .map(
-                        (c) => DropdownMenuItem(value: c, child: Text(c.code)),
-                      )
-                      .toList(),
-                  onChanged: (value) {
-                    if (value == null) return;
-                    setState(() => _currency = value);
-                    _scheduleSave();
-                  },
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: DropdownButtonFormField<TaxType>(
-                  initialValue: _taxType,
-                  decoration: InputDecoration(labelText: s.taxType),
-                  items: TaxType.values
-                      .map(
-                        (type) => DropdownMenuItem(
-                          value: type,
-                          child: Text(type.label(s.isEs)),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: _onTaxTypeChanged,
-                ),
-              ),
-              const SizedBox(width: 12),
-              SizedBox(
-                width: 80,
-                child: TextField(
-                  controller: _taxRateCtrl,
-                  decoration: InputDecoration(labelText: s.taxRate),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+      body: Scrollbar(
+        controller: _scrollCtrl,
+        thumbVisibility: true,
+        interactive: true,
+        child: ListView(
+          controller: _scrollCtrl,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
+          children: [
+            TextField(
+              controller: _clientCtrl,
+              decoration: InputDecoration(labelText: s.clientName),
+              onChanged: (_) => _onChanged(),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _taxIdCtrl,
+              decoration: InputDecoration(labelText: s.clientTaxId),
+              onChanged: (_) => _scheduleSave(),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<Currency>(
+                    initialValue: _currency,
+                    decoration: InputDecoration(labelText: s.currency),
+                    items: Currency.values
+                        .map(
+                          (c) =>
+                              DropdownMenuItem(value: c, child: Text(c.code)),
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setState(() => _currency = value);
+                      _scheduleSave();
+                    },
                   ),
-                  onChanged: (_) => _onChanged(),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(s.items, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          ..._items.asMap().entries.map((entry) {
-            final index = entry.key;
-            final item = entry.value;
-            return Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  children: [
-                    TextField(
-                      controller: item.desc,
-                      decoration: InputDecoration(labelText: s.description),
-                      onChanged: (_) => _onChanged(),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: item.qty,
-                            decoration: InputDecoration(labelText: s.quantity),
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            onChanged: (_) => _onChanged(),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: DropdownButtonFormField<TaxType>(
+                    initialValue: _taxType,
+                    decoration: InputDecoration(labelText: s.taxType),
+                    items: TaxType.values
+                        .map(
+                          (type) => DropdownMenuItem(
+                            value: type,
+                            child: Text(type.label(s.isEs)),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            controller: item.price,
-                            decoration: InputDecoration(labelText: s.unitPrice),
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            onChanged: (_) => _onChanged(),
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          tooltip: s.removeItem,
-                          onPressed: _items.length > 1
-                              ? () {
-                                  setState(() {
-                                    final removed = _items.removeAt(index);
-                                    removed.dispose();
-                                  });
-                                  _scheduleSave();
-                                }
-                              : null,
-                        ),
-                      ],
-                    ),
-                  ],
+                        )
+                        .toList(),
+                    onChanged: _onTaxTypeChanged,
+                  ),
                 ),
-              ),
-            );
-          }),
-          TextButton.icon(
-            onPressed: () {
-              setState(() => _items.add(_ItemControllers()));
-              _scheduleSave();
-            },
-            icon: const Icon(Icons.add),
-            label: Text(s.addItem),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _notesCtrl,
-            decoration: InputDecoration(labelText: s.notes),
-            maxLines: 2,
-            onChanged: (_) => _scheduleSave(),
-          ),
-          const SizedBox(height: 16),
-          _Totals(invoice: invoice, money: money, strings: s),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: _generate,
-            icon: const Icon(Icons.picture_as_pdf),
-            label: Text(s.generatePdf),
-          ),
-        ],
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 80,
+                  child: TextField(
+                    controller: _taxRateCtrl,
+                    decoration: InputDecoration(labelText: s.taxRate),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    onChanged: (_) => _onChanged(),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(s.items, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            ..._items.asMap().entries.map((entry) {
+              final index = entry.key;
+              final item = entry.value;
+              return Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(
+                    children: [
+                      TextField(
+                        controller: item.desc,
+                        decoration: InputDecoration(labelText: s.description),
+                        onChanged: (_) => _onChanged(),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: item.qty,
+                              decoration: InputDecoration(
+                                labelText: s.quantity,
+                              ),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              onChanged: (_) => _onChanged(),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextField(
+                              controller: item.price,
+                              decoration: InputDecoration(
+                                labelText: s.unitPrice,
+                              ),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              onChanged: (_) => _onChanged(),
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete_outline),
+                            tooltip: s.removeItem,
+                            onPressed: _items.length > 1
+                                ? () {
+                                    setState(() {
+                                      final removed = _items.removeAt(index);
+                                      removed.dispose();
+                                    });
+                                    _scheduleSave();
+                                  }
+                                : null,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+            TextButton.icon(
+              onPressed: () {
+                setState(() => _items.add(_ItemControllers()));
+                _scheduleSave();
+              },
+              icon: const Icon(Icons.add),
+              label: Text(s.addItem),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _notesCtrl,
+              decoration: InputDecoration(labelText: s.notes),
+              maxLines: 2,
+              onChanged: (_) => _scheduleSave(),
+            ),
+            const SizedBox(height: 16),
+            _Totals(invoice: invoice, money: money, strings: s),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _generate,
+              icon: const Icon(Icons.picture_as_pdf),
+              label: Text(s.generatePdf),
+            ),
+          ],
+        ),
       ),
     );
   }
