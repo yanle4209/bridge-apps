@@ -59,6 +59,7 @@ class AppStrings {
       : 'The current invoice data will be cleared.';
   String get discard => isEs ? 'Descartar' : 'Discard';
   String get cancel => isEs ? 'Cancelar' : 'Cancel';
+  String get removeItem => isEs ? 'Eliminar ítem' : 'Remove item';
   String get itbis => TaxType.itbis.label(isEs);
   String get iva => TaxType.iva.label(isEs);
   String get salesTax => TaxType.salesTax.label(isEs);

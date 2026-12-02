@@ -356,7 +356,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                         ),
                         IconButton(
                           icon: const Icon(Icons.delete_outline),
-                          tooltip: s.cancel,
+                          tooltip: s.removeItem,
                           onPressed: _items.length > 1
                               ? () {
                                   setState(() {
