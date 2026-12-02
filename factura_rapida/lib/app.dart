@@ -36,8 +36,8 @@ class _AppState extends State<App> {
     return MaterialApp(
       title: widget.settings.appName,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(widget.settings.seedColor),
-      darkTheme: AppTheme.dark(widget.settings.seedColor),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       themeMode: widget.settings.themeMode,
       locale: widget.settings.locale,
       supportedLocales: const [Locale('es'), Locale('en')],

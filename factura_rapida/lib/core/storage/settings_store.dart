@@ -8,10 +8,8 @@ class SettingsStore extends ChangeNotifier {
 
   static const _keyLocale = 'locale';
   static const _keyTheme = 'themeMode';
-  static const _keySeed = 'seedColor';
 
   String get appName => 'Factura Rápida';
-  Color get seedColor => Color(_prefs.getInt(_keySeed) ?? 0xFF0F766E);
 
   ThemeMode get themeMode {
     final v = _prefs.getString(_keyTheme);
@@ -43,11 +41,6 @@ class SettingsStore extends ChangeNotifier {
       _ => 'system',
     };
     await _prefs.setString(_keyTheme, v);
-    notifyListeners();
-  }
-
-  Future<void> setSeedColor(Color color) async {
-    await _prefs.setInt(_keySeed, color.toARGB32());
     notifyListeners();
   }
 }
