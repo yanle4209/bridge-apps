@@ -280,11 +280,18 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                 Expanded(
                   child: DropdownButtonFormField<Currency>(
                     initialValue: _currency,
+                    isExpanded: true,
                     decoration: InputDecoration(labelText: s.currency),
                     items: Currency.values
                         .map(
-                          (c) =>
-                              DropdownMenuItem(value: c, child: Text(c.code)),
+                          (c) => DropdownMenuItem(
+                            value: c,
+                            child: Text(
+                              c.code,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         )
                         .toList(),
                     onChanged: (value) {
@@ -294,25 +301,31 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                     },
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 6),
                 Expanded(
+                  flex: 2,
                   child: DropdownButtonFormField<TaxType>(
                     initialValue: _taxType,
+                    isExpanded: true,
                     decoration: InputDecoration(labelText: s.taxType),
                     items: TaxType.values
                         .map(
                           (type) => DropdownMenuItem(
                             value: type,
-                            child: Text(type.label(s.isEs)),
+                            child: Text(
+                              type.label(s.isEs),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         )
                         .toList(),
                     onChanged: _onTaxTypeChanged,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 6),
                 SizedBox(
-                  width: 80,
+                  width: 68,
                   child: TextField(
                     controller: _taxRateCtrl,
                     decoration: InputDecoration(labelText: s.taxRate),
@@ -357,7 +370,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                               onChanged: (_) => _onChanged(),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 6),
                           Expanded(
                             child: TextField(
                               controller: item.price,
