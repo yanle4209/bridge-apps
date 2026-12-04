@@ -84,6 +84,7 @@ class AppStrings {
   String itemsCount(int count) => isEs
       ? (count == 1 ? '1 ítem' : '$count ítems')
       : (count == 1 ? '1 item' : '$count items');
+  String get noTax => TaxType.none.label(isEs);
   String get itbis => TaxType.itbis.label(isEs);
   String get iva => TaxType.iva.label(isEs);
   String get salesTax => TaxType.salesTax.label(isEs);

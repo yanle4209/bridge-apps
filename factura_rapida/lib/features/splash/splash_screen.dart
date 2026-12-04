@@ -57,11 +57,12 @@ class SplashScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Logo grande (657×365 recortado): solo se fija el
+                    // ancho para conservar la proporción original.
                     Image.asset(
                       'assets/logo.png',
-                      width: 128,
-                      height: 128,
-                      filterQuality: FilterQuality.medium,
+                      width: 260,
+                      filterQuality: FilterQuality.high,
                     ),
                     const SizedBox(height: 24),
                     Text(

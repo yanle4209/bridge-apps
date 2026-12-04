@@ -75,11 +75,11 @@ void main() {
     await tester.tap(find.text('abrir'));
     await tester.pumpAndSettle();
 
-    // Cliente, fecha y total a la vista (el total en formato local:
-    // "590,00 $").
+    // Cliente, fecha y total a la vista (sin impuestos por defecto:
+    // el total es "500,00 $").
     expect(find.text('Ana Pérez'), findsOneWidget);
     expect(find.textContaining('ítem'), findsOneWidget);
-    expect(find.textContaining('590'), findsOneWidget);
+    expect(find.textContaining('500'), findsOneWidget);
 
     await tester.tap(find.text('Ana Pérez'));
     await tester.pumpAndSettle();

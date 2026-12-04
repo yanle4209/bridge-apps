@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../../l10n/app_strings.dart';
 import '../../models/invoice.dart';
+import '../format/contact.dart';
 import '../format/money.dart';
 
 class InvoicePdf {
@@ -73,9 +74,15 @@ class InvoicePdf {
                                   ),
                                 ),
                               if (invoice.issuerTaxId.isNotEmpty)
-                                _labeled(strings.taxId, invoice.issuerTaxId),
+                                _labeled(
+                                  strings.taxId,
+                                  formatTaxId(invoice.issuerTaxId),
+                                ),
                               if (invoice.issuerPhone.isNotEmpty)
-                                _labeled(strings.phone, invoice.issuerPhone),
+                                _labeled(
+                                  strings.phone,
+                                  formatPhone(invoice.issuerPhone),
+                                ),
                             ],
                           )
                         : pw.Text(
@@ -100,7 +107,7 @@ class InvoicePdf {
                 ),
               ),
               if (invoice.clientTaxId.isNotEmpty)
-                _labeled(strings.taxId, invoice.clientTaxId),
+                _labeled(strings.taxId, formatTaxId(invoice.clientTaxId)),
               pw.SizedBox(height: 12),
               pw.TableHelper.fromTextArray(
                 headerStyle: pw.TextStyle(
@@ -142,10 +149,12 @@ class InvoicePdf {
                     pw.Text(
                       '${strings.subtotal}: ${money.format(invoice.subtotal)}',
                     ),
-                    pw.Text(
-                      '$taxLabel (${invoice.taxRate.toStringAsFixed(2)}%): '
-                      '${money.format(invoice.taxAmount)}',
-                    ),
+                    // "Sin impuestos" no muestra fila de impuesto.
+                    if (invoice.taxType != TaxType.none)
+                      pw.Text(
+                        '$taxLabel (${invoice.taxRate.toStringAsFixed(2)}%): '
+                        '${money.format(invoice.taxAmount)}',
+                      ),
                     pw.SizedBox(height: 4),
                     pw.Text(
                       '${strings.total}: ${money.format(invoice.total)}',

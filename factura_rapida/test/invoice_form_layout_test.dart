@@ -37,7 +37,7 @@ void main() {
     expect(tester.takeException(), isNull);
     // El valor del impuesto se ve completo (si el ancho asignado es
     // menor que el del texto, se estaría recortando).
-    final shown = find.text('ITBIS (RD)');
+    final shown = find.text('Sin impuestos');
     expect(shown, findsOneWidget);
     expect(
       tester.getSize(shown).width,

@@ -32,6 +32,7 @@ void main() {
     test('una factura vacía suma cero', () {
       final invoice = Invoice();
       expect(invoice.items, isEmpty);
+      expect(invoice.taxType, TaxType.none);
       expect(invoice.subtotal, 0);
       expect(invoice.taxAmount, 0);
       expect(invoice.total, 0);
@@ -76,7 +77,7 @@ void main() {
       expect(invoice.issuerName, isEmpty);
       expect(invoice.clientName, isEmpty);
       expect(invoice.items, isEmpty);
-      expect(invoice.taxType, TaxType.itbis);
+      expect(invoice.taxType, TaxType.none);
       expect(invoice.currency, Currency.usd);
     });
 
@@ -88,6 +89,8 @@ void main() {
 
   group('etiquetas e importes', () {
     test('las etiquetas de impuesto cambian de idioma', () {
+      expect(TaxType.none.label(true), 'Sin impuestos');
+      expect(TaxType.none.label(false), 'No tax');
       expect(TaxType.iva.label(true), 'IVA');
       expect(TaxType.salesTax.label(false), 'Sales Tax (USA)');
       expect(TaxType.custom.label(true), 'Personalizado');
@@ -95,6 +98,7 @@ void main() {
     });
 
     test('las tasas por defecto son las esperadas', () {
+      expect(TaxType.none.defaultRate, 0);
       expect(TaxType.itbis.defaultRate, 18);
       expect(TaxType.iva.defaultRate, 16);
       expect(TaxType.salesTax.defaultRate, 7);

@@ -7,7 +7,7 @@ enum Currency { usd, dop }
 String newInvoiceId() =>
     '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(0x7fffffff)}';
 
-enum TaxType { itbis, iva, salesTax, custom }
+enum TaxType { none, itbis, iva, salesTax, custom }
 
 extension CurrencyX on Currency {
   String get code => this == Currency.usd ? 'USD' : 'DOP';
@@ -17,6 +17,8 @@ extension CurrencyX on Currency {
 extension TaxTypeX on TaxType {
   String label(bool isEs) {
     switch (this) {
+      case TaxType.none:
+        return isEs ? 'Sin impuestos' : 'No tax';
       case TaxType.itbis:
         return 'ITBIS (RD)';
       case TaxType.iva:
@@ -30,6 +32,8 @@ extension TaxTypeX on TaxType {
 
   double get defaultRate {
     switch (this) {
+      case TaxType.none:
+        return 0;
       case TaxType.itbis:
         return 18;
       case TaxType.iva:
@@ -75,8 +79,8 @@ class Invoice {
     this.clientName = '',
     this.clientTaxId = '',
     List<InvoiceItem>? items,
-    this.taxType = TaxType.itbis,
-    this.taxRate = 18,
+    this.taxType = TaxType.none,
+    this.taxRate = 0,
     this.currency = Currency.usd,
     this.notes = '',
     DateTime? createdAt,
@@ -119,26 +123,31 @@ class Invoice {
     'createdAt': createdAt.toIso8601String(),
   };
 
-  factory Invoice.fromJson(Map<String, dynamic> json) => Invoice(
-    id: json['id'] as String? ?? newInvoiceId(),
-    issuerName: json['issuerName'] as String? ?? '',
-    issuerTaxId: json['issuerTaxId'] as String? ?? '',
-    issuerPhone: json['issuerPhone'] as String? ?? '',
-    clientName: json['clientName'] as String? ?? '',
-    clientTaxId: json['clientTaxId'] as String? ?? '',
-    items: (json['items'] as List<dynamic>? ?? const [])
-        .map((item) => InvoiceItem.fromJson(item as Map<String, dynamic>))
-        .toList(),
-    taxType: TaxType.values.firstWhere(
+  factory Invoice.fromJson(Map<String, dynamic> json) {
+    // Sin tipo declarado se asume "sin impuestos"; la tasa ausente toma
+    // la por defecto del tipo leído (0 para none, 18 para ITBIS...).
+    final taxType = TaxType.values.firstWhere(
       (type) => type.name == json['taxType'],
-      orElse: () => TaxType.itbis,
-    ),
-    taxRate: (json['taxRate'] as num?)?.toDouble() ?? 18,
-    currency: Currency.values.firstWhere(
-      (c) => c.name == json['currency'],
-      orElse: () => Currency.usd,
-    ),
-    notes: json['notes'] as String? ?? '',
-    createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
-  );
+      orElse: () => TaxType.none,
+    );
+    return Invoice(
+      id: json['id'] as String? ?? newInvoiceId(),
+      issuerName: json['issuerName'] as String? ?? '',
+      issuerTaxId: json['issuerTaxId'] as String? ?? '',
+      issuerPhone: json['issuerPhone'] as String? ?? '',
+      clientName: json['clientName'] as String? ?? '',
+      clientTaxId: json['clientTaxId'] as String? ?? '',
+      items: (json['items'] as List<dynamic>? ?? const [])
+          .map((item) => InvoiceItem.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      taxType: taxType,
+      taxRate: (json['taxRate'] as num?)?.toDouble() ?? taxType.defaultRate,
+      currency: Currency.values.firstWhere(
+        (c) => c.name == json['currency'],
+        orElse: () => Currency.usd,
+      ),
+      notes: json['notes'] as String? ?? '',
+      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
+    );
+  }
 }

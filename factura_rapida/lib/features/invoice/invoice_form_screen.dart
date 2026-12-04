@@ -59,13 +59,13 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
   final _clientCtrl = TextEditingController();
   final _taxIdCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
-  final _taxRateCtrl = TextEditingController(text: '18');
+  final _taxRateCtrl = TextEditingController(text: '0');
 
   final List<_ItemControllers> _items = [];
   final _scrollCtrl = ScrollController();
 
   Currency _currency = Currency.usd;
-  TaxType _taxType = TaxType.itbis;
+  TaxType _taxType = TaxType.none;
   late DateTime _createdAt;
 
   /// Id de la factura en curso: si se edita una del historial se conserva
@@ -227,9 +227,9 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
       _clientCtrl.clear();
       _taxIdCtrl.clear();
       _notesCtrl.clear();
-      _taxRateCtrl.text = '18';
+      _taxRateCtrl.text = '0';
       _currency = Currency.usd;
-      _taxType = TaxType.itbis;
+      _taxType = TaxType.none;
       _createdAt = DateTime.now();
       for (final item in _items) {
         item.dispose();
@@ -430,6 +430,8 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                   child: TextField(
                     controller: _taxRateCtrl,
                     decoration: InputDecoration(labelText: s.taxRate),
+                    // Sin impuestos no admite tasa: el campo queda en 0.
+                    enabled: _taxType != TaxType.none,
                     style: _numStyle,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
@@ -557,10 +559,12 @@ class _Totals extends StatelessWidget {
         child: Column(
           children: [
             _row(strings.subtotal, money.format(invoice.subtotal)),
-            _row(
-              '${invoice.taxType.label(strings.isEs)} (${_rate(invoice.taxRate)}%)',
-              money.format(invoice.taxAmount),
-            ),
+            // "Sin impuestos" no muestra fila de impuesto.
+            if (invoice.taxType != TaxType.none)
+              _row(
+                '${invoice.taxType.label(strings.isEs)} (${_rate(invoice.taxRate)}%)',
+                money.format(invoice.taxAmount),
+              ),
             const Divider(),
             _row(strings.total, money.format(invoice.total), bold: true),
           ],

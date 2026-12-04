@@ -31,7 +31,7 @@ void main() {
     expect(draft!.clientName, 'Cliente');
     expect(draft.currency, Currency.dop);
     expect(draft.items.single.description, 'Ítem');
-    expect(draft.total, 23.6); // 20 + 18 % ITBIS
+    expect(draft.total, 20); // sin impuestos por defecto
   });
 
   test('descarta el borrador', () async {
