@@ -7,6 +7,9 @@ import 'package:factura_rapida/l10n/app_strings.dart';
 import 'package:factura_rapida/models/invoice.dart';
 
 Invoice _sampleInvoice() => Invoice(
+  issuerName: 'Mi Empresa SRL',
+  issuerTaxId: '131-45678-9',
+  issuerPhone: '809-555-0100',
   clientName: 'Ana Pérez',
   clientTaxId: '001-1234567-8',
   taxType: TaxType.itbis,

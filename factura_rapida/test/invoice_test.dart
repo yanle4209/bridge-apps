@@ -39,6 +39,9 @@ void main() {
 
     test('sobrevive el viaje a JSON', () {
       final original = Invoice(
+        issuerName: 'Mi Empresa SRL',
+        issuerTaxId: '131-45678-9',
+        issuerPhone: '809-555-0100',
         clientName: 'Ana Pérez',
         clientTaxId: '001-1234567-8',
         taxType: TaxType.salesTax,
@@ -52,6 +55,9 @@ void main() {
 
       final copy = Invoice.fromJson(original.toJson());
 
+      expect(copy.issuerName, original.issuerName);
+      expect(copy.issuerTaxId, original.issuerTaxId);
+      expect(copy.issuerPhone, original.issuerPhone);
       expect(copy.clientName, original.clientName);
       expect(copy.clientTaxId, original.clientTaxId);
       expect(copy.taxType, original.taxType);
@@ -66,6 +72,7 @@ void main() {
 
     test('JSON incompleto no rompe', () {
       final invoice = Invoice.fromJson(const {});
+      expect(invoice.issuerName, isEmpty);
       expect(invoice.clientName, isEmpty);
       expect(invoice.items, isEmpty);
       expect(invoice.taxType, TaxType.itbis);

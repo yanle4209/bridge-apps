@@ -61,6 +61,9 @@ class InvoiceItem {
 
 class Invoice {
   Invoice({
+    this.issuerName = '',
+    this.issuerTaxId = '',
+    this.issuerPhone = '',
     this.clientName = '',
     this.clientTaxId = '',
     List<InvoiceItem>? items,
@@ -72,6 +75,9 @@ class Invoice {
   }) : items = items ?? [],
        createdAt = createdAt ?? DateTime.now();
 
+  String issuerName;
+  String issuerTaxId;
+  String issuerPhone;
   String clientName;
   String clientTaxId;
   List<InvoiceItem> items;
@@ -87,6 +93,9 @@ class Invoice {
   double get total => roundMoney(subtotal + taxAmount);
 
   Map<String, dynamic> toJson() => {
+    'issuerName': issuerName,
+    'issuerTaxId': issuerTaxId,
+    'issuerPhone': issuerPhone,
     'clientName': clientName,
     'clientTaxId': clientTaxId,
     'items': items.map((item) => item.toJson()).toList(),
@@ -98,6 +107,9 @@ class Invoice {
   };
 
   factory Invoice.fromJson(Map<String, dynamic> json) => Invoice(
+    issuerName: json['issuerName'] as String? ?? '',
+    issuerTaxId: json['issuerTaxId'] as String? ?? '',
+    issuerPhone: json['issuerPhone'] as String? ?? '',
     clientName: json['clientName'] as String? ?? '',
     clientTaxId: json['clientTaxId'] as String? ?? '',
     items: (json['items'] as List<dynamic>? ?? const [])

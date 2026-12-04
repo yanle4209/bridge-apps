@@ -49,6 +49,9 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
     fontFeatures: [FontFeature.tabularFigures()],
   );
 
+  final _issuerNameCtrl = TextEditingController();
+  final _issuerTaxIdCtrl = TextEditingController();
+  final _issuerPhoneCtrl = TextEditingController();
   final _clientCtrl = TextEditingController();
   final _taxIdCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
@@ -70,6 +73,9 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
     final draft = widget.store.load();
     if (draft != null) {
       _createdAt = draft.createdAt;
+      _issuerNameCtrl.text = draft.issuerName;
+      _issuerTaxIdCtrl.text = draft.issuerTaxId;
+      _issuerPhoneCtrl.text = draft.issuerPhone;
       _clientCtrl.text = draft.clientName;
       _taxIdCtrl.text = draft.clientTaxId;
       _notesCtrl.text = draft.notes;
@@ -93,6 +99,9 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
   void dispose() {
     _saveTimer?.cancel();
     _scrollCtrl.dispose();
+    _issuerNameCtrl.dispose();
+    _issuerTaxIdCtrl.dispose();
+    _issuerPhoneCtrl.dispose();
     _clientCtrl.dispose();
     _taxIdCtrl.dispose();
     _notesCtrl.dispose();
@@ -113,6 +122,9 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
 
   Invoice _buildInvoice() {
     return Invoice(
+      issuerName: _issuerNameCtrl.text.trim(),
+      issuerTaxId: _issuerTaxIdCtrl.text.trim(),
+      issuerPhone: _issuerPhoneCtrl.text.trim(),
       clientName: _clientCtrl.text.trim(),
       clientTaxId: _taxIdCtrl.text.trim(),
       currency: _currency,
@@ -269,6 +281,29 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
           children: [
+            Text(s.issuer, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _issuerNameCtrl,
+              decoration: InputDecoration(labelText: s.issuerName),
+              onChanged: (_) => _onChanged(),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _issuerTaxIdCtrl,
+              decoration: InputDecoration(labelText: s.taxId),
+              onChanged: (_) => _onChanged(),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _issuerPhoneCtrl,
+              decoration: InputDecoration(labelText: s.phone),
+              keyboardType: TextInputType.phone,
+              onChanged: (_) => _onChanged(),
+            ),
+            const SizedBox(height: 16),
+            Text(s.client, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
             TextField(
               controller: _clientCtrl,
               decoration: InputDecoration(labelText: s.clientName),

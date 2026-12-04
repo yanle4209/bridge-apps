@@ -29,6 +29,10 @@ class AppStrings {
   String get english => 'English';
 
   // Factura
+  String get issuer => isEs ? 'Emisor' : 'Issuer';
+  String get issuerName => isEs ? 'Nombre del emisor' : 'Issuer name';
+  String get taxId => isEs ? 'RNC' : 'Tax ID';
+  String get phone => isEs ? 'Teléfono' : 'Phone';
   String get client => isEs ? 'Cliente' : 'Client';
   String get clientName => isEs ? 'Nombre del cliente' : 'Client name';
   String get clientTaxId =>

@@ -8,6 +8,29 @@ import '../../models/invoice.dart';
 import '../format/money.dart';
 
 class InvoicePdf {
+  /// La factura trae datos de emisor si alguno de los tres campos tiene
+  /// valor; en ese caso encabeza el documento en lugar del título de la app.
+  static bool _hasIssuer(Invoice invoice) =>
+      invoice.issuerName.isNotEmpty ||
+      invoice.issuerTaxId.isNotEmpty ||
+      invoice.issuerPhone.isNotEmpty;
+
+  /// Línea "etiqueta: valor" con la etiqueta en negrita — RNC y teléfono
+  /// se listan siempre con su etiqueta visible.
+  static pw.Widget _labeled(String label, String value) {
+    return pw.RichText(
+      text: pw.TextSpan(
+        children: [
+          pw.TextSpan(
+            text: '$label: ',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11),
+          ),
+          pw.TextSpan(text: value, style: const pw.TextStyle(fontSize: 11)),
+        ],
+      ),
+    );
+  }
+
   static Future<pw.Document> build(Invoice invoice, AppStrings strings) async {
     final doc = pw.Document();
     // Las fuentes por defecto del paquete pdf no soportan Unicode: sin embeber
@@ -34,13 +57,34 @@ class InvoicePdf {
             children: [
               pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  pw.Text(
-                    strings.appTitle,
-                    style: pw.TextStyle(
-                      fontSize: 22,
-                      fontWeight: pw.FontWeight.bold,
-                    ),
+                  pw.Expanded(
+                    child: _hasIssuer(invoice)
+                        ? pw.Column(
+                            crossAxisAlignment: pw.CrossAxisAlignment.start,
+                            children: [
+                              if (invoice.issuerName.isNotEmpty)
+                                pw.Text(
+                                  invoice.issuerName,
+                                  style: pw.TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: pw.FontWeight.bold,
+                                  ),
+                                ),
+                              if (invoice.issuerTaxId.isNotEmpty)
+                                _labeled(strings.taxId, invoice.issuerTaxId),
+                              if (invoice.issuerPhone.isNotEmpty)
+                                _labeled(strings.phone, invoice.issuerPhone),
+                            ],
+                          )
+                        : pw.Text(
+                            strings.appTitle,
+                            style: pw.TextStyle(
+                              fontSize: 22,
+                              fontWeight: pw.FontWeight.bold,
+                            ),
+                          ),
                   ),
                   pw.Text(date, style: const pw.TextStyle(fontSize: 11)),
                 ],
@@ -56,10 +100,7 @@ class InvoicePdf {
                 ),
               ),
               if (invoice.clientTaxId.isNotEmpty)
-                pw.Text(
-                  invoice.clientTaxId,
-                  style: const pw.TextStyle(fontSize: 10),
-                ),
+                _labeled(strings.taxId, invoice.clientTaxId),
               pw.SizedBox(height: 12),
               pw.TableHelper.fromTextArray(
                 headerStyle: pw.TextStyle(
