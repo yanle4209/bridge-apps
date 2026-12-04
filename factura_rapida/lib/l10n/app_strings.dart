@@ -65,6 +65,25 @@ class AppStrings {
   String get discard => isEs ? 'Descartar' : 'Discard';
   String get cancel => isEs ? 'Cancelar' : 'Cancel';
   String get removeItem => isEs ? 'Eliminar ítem' : 'Remove item';
+
+  // Historial
+  String get history => isEs ? 'Historial' : 'History';
+  String get historyEmpty =>
+      isEs ? 'Aún no hay facturas emitidas' : 'No issued invoices yet';
+  String get historyEmptyHint => isEs
+      ? 'Las facturas que generes aparecerán aquí.'
+      : 'Invoices you generate will appear here.';
+  String get invoiceSaved =>
+      isEs ? 'Factura guardada en el historial' : 'Invoice saved to history';
+  String get editInvoice => isEs ? 'Editar factura' : 'Edit invoice';
+  String get deleteInvoice => isEs ? 'Eliminar factura' : 'Delete invoice';
+  String get deleteInvoiceQuestion => isEs
+      ? 'Esta factura se eliminará del historial.'
+      : 'This invoice will be removed from the history.';
+  String get delete => isEs ? 'Eliminar' : 'Delete';
+  String itemsCount(int count) => isEs
+      ? (count == 1 ? '1 ítem' : '$count ítems')
+      : (count == 1 ? '1 item' : '$count items');
   String get itbis => TaxType.itbis.label(isEs);
   String get iva => TaxType.iva.label(isEs);
   String get salesTax => TaxType.salesTax.label(isEs);

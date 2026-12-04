@@ -55,6 +55,7 @@ void main() {
 
       final copy = Invoice.fromJson(original.toJson());
 
+      expect(copy.id, original.id);
       expect(copy.issuerName, original.issuerName);
       expect(copy.issuerTaxId, original.issuerTaxId);
       expect(copy.issuerPhone, original.issuerPhone);
@@ -77,6 +78,11 @@ void main() {
       expect(invoice.items, isEmpty);
       expect(invoice.taxType, TaxType.itbis);
       expect(invoice.currency, Currency.usd);
+    });
+
+    test('cada factura nueva tiene un id único', () {
+      expect(Invoice().id, isNotEmpty);
+      expect(Invoice().id, isNot(Invoice().id));
     });
   });
 

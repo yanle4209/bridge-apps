@@ -1,4 +1,11 @@
+import 'dart:math';
+
 enum Currency { usd, dop }
+
+/// Identificador único de factura: se conserva al editar desde el
+/// historial para reemplazar la entrada en lugar de duplicarla.
+String newInvoiceId() =>
+    '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(0x7fffffff)}';
 
 enum TaxType { itbis, iva, salesTax, custom }
 
@@ -61,6 +68,7 @@ class InvoiceItem {
 
 class Invoice {
   Invoice({
+    String? id,
     this.issuerName = '',
     this.issuerTaxId = '',
     this.issuerPhone = '',
@@ -72,8 +80,12 @@ class Invoice {
     this.currency = Currency.usd,
     this.notes = '',
     DateTime? createdAt,
-  }) : items = items ?? [],
+  }) : id = id ?? newInvoiceId(),
+       items = items ?? [],
        createdAt = createdAt ?? DateTime.now();
+
+  /// Id estable de la factura (ver [newInvoiceId]).
+  final String id;
 
   String issuerName;
   String issuerTaxId;
@@ -93,6 +105,7 @@ class Invoice {
   double get total => roundMoney(subtotal + taxAmount);
 
   Map<String, dynamic> toJson() => {
+    'id': id,
     'issuerName': issuerName,
     'issuerTaxId': issuerTaxId,
     'issuerPhone': issuerPhone,
@@ -107,6 +120,7 @@ class Invoice {
   };
 
   factory Invoice.fromJson(Map<String, dynamic> json) => Invoice(
+    id: json['id'] as String? ?? newInvoiceId(),
     issuerName: json['issuerName'] as String? ?? '',
     issuerTaxId: json['issuerTaxId'] as String? ?? '',
     issuerPhone: json['issuerPhone'] as String? ?? '',

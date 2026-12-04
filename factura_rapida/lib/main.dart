@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'core/storage/invoice_history_store.dart';
 import 'core/storage/invoice_store.dart';
 import 'core/storage/settings_store.dart';
 
@@ -12,6 +13,10 @@ Future<void> main() async {
   await initializeDateFormatting();
   final prefs = await SharedPreferences.getInstance();
   runApp(
-    App(settings: SettingsStore(prefs), invoiceStore: InvoiceStore(prefs)),
+    App(
+      settings: SettingsStore(prefs),
+      invoiceStore: InvoiceStore(prefs),
+      historyStore: InvoiceHistoryStore(prefs),
+    ),
   );
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:factura_rapida/app.dart';
+import 'package:factura_rapida/core/storage/invoice_history_store.dart';
 import 'package:factura_rapida/core/storage/invoice_store.dart';
 import 'package:factura_rapida/core/storage/settings_store.dart';
 import 'package:factura_rapida/features/invoice/invoice_form_screen.dart';
@@ -19,7 +20,11 @@ void main() {
 
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(
-      App(settings: SettingsStore(prefs), invoiceStore: InvoiceStore(prefs)),
+      App(
+        settings: SettingsStore(prefs),
+        invoiceStore: InvoiceStore(prefs),
+        historyStore: InvoiceHistoryStore(prefs),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Nueva factura').last);

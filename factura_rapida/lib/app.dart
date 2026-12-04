@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/storage/invoice_history_store.dart';
 import 'core/storage/invoice_store.dart';
 import 'core/storage/settings_store.dart';
 import 'core/theme/app_theme.dart';
@@ -7,10 +8,16 @@ import 'features/splash/splash_screen.dart';
 import 'l10n/app_strings.dart';
 
 class App extends StatefulWidget {
-  const App({super.key, required this.settings, required this.invoiceStore});
+  const App({
+    super.key,
+    required this.settings,
+    required this.invoiceStore,
+    required this.historyStore,
+  });
 
   final SettingsStore settings;
   final InvoiceStore invoiceStore;
+  final InvoiceHistoryStore historyStore;
 
   @override
   State<App> createState() => _AppState();
@@ -48,6 +55,7 @@ class _AppState extends State<App> {
       home: SplashScreen(
         settings: widget.settings,
         invoiceStore: widget.invoiceStore,
+        historyStore: widget.historyStore,
       ),
     );
   }

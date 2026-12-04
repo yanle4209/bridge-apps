@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/storage/invoice_history_store.dart';
 import '../../core/storage/invoice_store.dart';
 import '../../core/storage/settings_store.dart';
 import '../../core/theme/app_palette.dart';
@@ -12,16 +13,21 @@ class SplashScreen extends StatelessWidget {
     super.key,
     required this.settings,
     required this.invoiceStore,
+    required this.historyStore,
   });
 
   final SettingsStore settings;
   final InvoiceStore invoiceStore;
+  final InvoiceHistoryStore historyStore;
 
   void _openInvoice(BuildContext context) {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            InvoiceFormScreen(settings: settings, store: invoiceStore),
+        builder: (_) => InvoiceFormScreen(
+          settings: settings,
+          store: invoiceStore,
+          historyStore: historyStore,
+        ),
       ),
     );
   }

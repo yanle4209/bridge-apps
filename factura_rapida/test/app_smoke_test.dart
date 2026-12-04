@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:factura_rapida/app.dart';
+import 'package:factura_rapida/core/storage/invoice_history_store.dart';
 import 'package:factura_rapida/core/storage/invoice_store.dart';
 import 'package:factura_rapida/core/storage/settings_store.dart';
 import 'package:factura_rapida/features/invoice/invoice_form_screen.dart';
@@ -10,7 +11,11 @@ import 'package:factura_rapida/features/splash/splash_screen.dart';
 
 Future<Widget> _buildApp() async {
   final prefs = await SharedPreferences.getInstance();
-  return App(settings: SettingsStore(prefs), invoiceStore: InvoiceStore(prefs));
+  return App(
+    settings: SettingsStore(prefs),
+    invoiceStore: InvoiceStore(prefs),
+    historyStore: InvoiceHistoryStore(prefs),
+  );
 }
 
 /// Abre la app, espera el splash y entra al formulario.

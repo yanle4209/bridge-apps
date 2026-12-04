@@ -5,10 +5,12 @@ import 'package:printing/printing.dart';
 
 import '../../core/format/money.dart';
 import '../../core/pdf/invoice_pdf.dart';
+import '../../core/storage/invoice_history_store.dart';
 import '../../core/storage/invoice_store.dart';
 import '../../core/storage/settings_store.dart';
 import '../../l10n/app_strings.dart';
 import '../../models/invoice.dart';
+import '../history/invoice_history_screen.dart';
 import '../settings/settings_screen.dart';
 
 class InvoiceFormScreen extends StatefulWidget {
@@ -16,10 +18,12 @@ class InvoiceFormScreen extends StatefulWidget {
     super.key,
     required this.settings,
     required this.store,
+    required this.historyStore,
   });
 
   final SettingsStore settings;
   final InvoiceStore store;
+  final InvoiceHistoryStore historyStore;
 
   @override
   State<InvoiceFormScreen> createState() => _InvoiceFormScreenState();
@@ -63,35 +67,52 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
   Currency _currency = Currency.usd;
   TaxType _taxType = TaxType.itbis;
   late DateTime _createdAt;
+
+  /// Id de la factura en curso: si se edita una del historial se conserva
+  /// para reemplazarla al volver a emitir en vez de duplicarla.
+  late String _invoiceId;
   Timer? _saveTimer;
 
   @override
   void initState() {
     super.initState();
     _createdAt = DateTime.now();
+    _invoiceId = newInvoiceId();
 
     final draft = widget.store.load();
     if (draft != null) {
-      _createdAt = draft.createdAt;
-      _issuerNameCtrl.text = draft.issuerName;
-      _issuerTaxIdCtrl.text = draft.issuerTaxId;
-      _issuerPhoneCtrl.text = draft.issuerPhone;
-      _clientCtrl.text = draft.clientName;
-      _taxIdCtrl.text = draft.clientTaxId;
-      _notesCtrl.text = draft.notes;
-      _taxRateCtrl.text = _formatNumber(draft.taxRate);
-      _currency = draft.currency;
-      _taxType = draft.taxType;
-      for (final item in draft.items) {
-        _items.add(
-          _ItemControllers(
+      _applyInvoice(draft);
+    }
+    if (_items.isEmpty) _items.add(_ItemControllers());
+  }
+
+  /// Carga una factura en todos los campos del formulario.
+  void _applyInvoice(Invoice invoice) {
+    _invoiceId = invoice.id;
+    _createdAt = invoice.createdAt;
+    _issuerNameCtrl.text = invoice.issuerName;
+    _issuerTaxIdCtrl.text = invoice.issuerTaxId;
+    _issuerPhoneCtrl.text = invoice.issuerPhone;
+    _clientCtrl.text = invoice.clientName;
+    _taxIdCtrl.text = invoice.clientTaxId;
+    _notesCtrl.text = invoice.notes;
+    _taxRateCtrl.text = _formatNumber(invoice.taxRate);
+    _currency = invoice.currency;
+    _taxType = invoice.taxType;
+    for (final item in _items) {
+      item.dispose();
+    }
+    _items
+      ..clear()
+      ..addAll(
+        invoice.items.map(
+          (item) => _ItemControllers(
             desc: item.description,
             qty: _formatNumber(item.quantity),
             price: _formatNumber(item.unitPrice),
           ),
-        );
-      }
-    }
+        ),
+      );
     if (_items.isEmpty) _items.add(_ItemControllers());
   }
 
@@ -122,6 +143,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
 
   Invoice _buildInvoice() {
     return Invoice(
+      id: _invoiceId,
       issuerName: _issuerNameCtrl.text.trim(),
       issuerTaxId: _issuerTaxIdCtrl.text.trim(),
       issuerPhone: _issuerPhoneCtrl.text.trim(),
@@ -188,10 +210,20 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
       ),
     );
     if (confirmed != true) return;
+    _resetForm();
+  }
 
-    await widget.store.clear();
-    if (!mounted) return;
+  /// Vuelve el formulario a cero para la siguiente factura: se limpia todo
+  /// lo que escribe el usuario (emisor, cliente, notas e ítems) y se
+  /// conservan solo los valores por defecto (moneda, tipo de impuesto,
+  /// tasa y cantidad de la primera línea). Deja un borrador vacío.
+  void _resetForm() {
+    _saveTimer?.cancel();
     setState(() {
+      _invoiceId = newInvoiceId();
+      _issuerNameCtrl.clear();
+      _issuerTaxIdCtrl.clear();
+      _issuerPhoneCtrl.clear();
       _clientCtrl.clear();
       _taxIdCtrl.clear();
       _notesCtrl.clear();
@@ -206,6 +238,20 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
         ..clear()
         ..add(_ItemControllers());
     });
+    widget.store.save(_buildInvoice());
+  }
+
+  /// Abre el historial y, si se elige una factura, la carga para editarla.
+  Future<void> _openHistory() async {
+    final selected = await Navigator.of(context).push<Invoice>(
+      MaterialPageRoute<Invoice>(
+        builder: (_) => InvoiceHistoryScreen(store: widget.historyStore),
+      ),
+    );
+    if (selected == null || !mounted) return;
+    _saveTimer?.cancel();
+    setState(() => _applyInvoice(selected));
+    _scheduleSave();
   }
 
   Future<void> _generate() async {
@@ -238,10 +284,19 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
 
     final doc = await InvoicePdf.build(invoice, s);
     final bytes = await doc.save();
+    // La factura ya está emitida: queda en el historial aunque luego se
+    // cancele el compartir.
+    await widget.historyStore.save(invoice);
+
     final safeName = invoice.clientName
         .replaceAll(RegExp(r'[^\w\s-]'), '')
         .replaceAll(' ', '_');
     await Printing.sharePdf(bytes: bytes, filename: 'factura_$safeName.pdf');
+
+    // Al emitir: formulario en cero para la siguiente factura.
+    if (!mounted) return;
+    _resetForm();
+    messenger.showSnackBar(SnackBar(content: Text(s.invoiceSaved)));
   }
 
   @override
@@ -260,6 +315,11 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
             icon: const Icon(Icons.note_add_outlined),
             tooltip: s.clearDraft,
             onPressed: _clearDraft,
+          ),
+          IconButton(
+            icon: const Icon(Icons.history),
+            tooltip: s.history,
+            onPressed: _openHistory,
           ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
