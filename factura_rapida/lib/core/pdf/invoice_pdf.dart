@@ -62,9 +62,13 @@ class InvoicePdf {
                 ),
               pw.SizedBox(height: 12),
               pw.TableHelper.fromTextArray(
-                headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-                headerDecoration: const pw.BoxDecoration(
-                  color: PdfColors.grey300,
+                headerStyle: pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  color: PdfColor.fromHex('#0D253D'),
+                ),
+                headerDecoration: pw.BoxDecoration(
+                  // Hairline del sistema de diseño (DESIGN.md).
+                  color: PdfColor.fromHex('#E3E8EE'),
                 ),
                 cellAlignment: pw.Alignment.centerRight,
                 cellAlignments: {0: pw.Alignment.centerLeft},

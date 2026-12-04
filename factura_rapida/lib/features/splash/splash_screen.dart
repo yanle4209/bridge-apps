@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/storage/invoice_store.dart';
 import '../../core/storage/settings_store.dart';
+import '../../core/theme/app_palette.dart';
 import '../../l10n/app_strings.dart';
 import '../invoice/invoice_form_screen.dart';
 
@@ -32,47 +33,154 @@ class SplashScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  'assets/logo.png',
-                  width: 128,
-                  height: 128,
-                  filterQuality: FilterQuality.medium,
+      body: Stack(
+        children: [
+          // Banda "gradient mesh" sobre el tercio superior: la firma
+          // visual del DESIGN.md de Stripe.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: MediaQuery.sizeOf(context).height * 0.42,
+            child: const _GradientMesh(),
+          ),
+          SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(
+                      'assets/logo.png',
+                      width: 128,
+                      height: 128,
+                      filterQuality: FilterQuality.medium,
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      s.welcome,
+                      textAlign: TextAlign.center,
+                      style: textTheme.headlineMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      s.appTitle,
+                      textAlign: TextAlign.center,
+                      style: textTheme.titleLarge?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 40),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () => _openInvoice(context),
+                        icon: const Icon(Icons.receipt_long),
+                        label: Text(s.homeTitle),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 24),
-                Text(
-                  s.welcome,
-                  textAlign: TextAlign.center,
-                  style: textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: scheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  s.appTitle,
-                  textAlign: TextAlign.center,
-                  style: textTheme.titleLarge?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 40),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () => _openInvoice(context),
-                    icon: const Icon(Icons.receipt_long),
-                    label: Text(s.homeTitle),
-                  ),
-                ),
-              ],
+              ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Banda de gradiente mesh: lavado horizontal crema → lavanda → índigo →
+/// ruby con manchas difusas superpuestas (paradas documentadas del
+/// DESIGN.md), desvaneciéndose hacia la superficie del tema activo.
+class _GradientMesh extends StatelessWidget {
+  const _GradientMesh();
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = Theme.of(context).colorScheme.surface;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            AppPalette.canvasCream,
+            AppPalette.primarySubdued,
+            AppPalette.primary,
+            AppPalette.ruby,
+          ],
+          stops: const [0.0, 0.42, 0.7, 1.0],
+        ),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Manchas orgánicas que rompen el gradiente lineal.
+          _blob(AppPalette.canvasCream, size: 260, top: -70, left: -60),
+          _blob(AppPalette.lemon, size: 220, top: 40, left: -40, opacity: 0.3),
+          _blob(
+            AppPalette.primarySubdued,
+            size: 300,
+            top: -50,
+            left: 140,
+            opacity: 0.6,
+          ),
+          _blob(
+            AppPalette.magenta,
+            size: 200,
+            top: 30,
+            right: 40,
+            opacity: 0.5,
+          ),
+          _blob(
+            AppPalette.primary,
+            size: 260,
+            top: 60,
+            right: -70,
+            opacity: 0.55,
+          ),
+          _blob(AppPalette.ruby, size: 220, top: -60, right: -30, opacity: 0.5),
+          // Desvanecido hacia la superficie del tema (blanco/navey).
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0.35, 1],
+                colors: [Colors.transparent, surface],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _blob(
+    Color color, {
+    required double size,
+    required double top,
+    double left = 0,
+    double right = 0,
+    double opacity = 0.8,
+  }) {
+    return Positioned(
+      top: top,
+      left: left == 0 ? null : left,
+      right: right == 0 ? null : right,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [
+              color.withValues(alpha: opacity),
+              color.withValues(alpha: 0),
+            ],
           ),
         ),
       ),

@@ -43,6 +43,12 @@ class _ItemControllers {
 }
 
 class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
+  /// Estilo de celdas numéricas: `tnum` (cifras tabulares), la señal de
+  /// dinero del sistema de diseño Stripe.
+  static final TextStyle _numStyle = TextStyle(
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
   final _clientCtrl = TextEditingController();
   final _taxIdCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
@@ -301,7 +307,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                     },
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
                 Expanded(
                   flex: 2,
                   child: DropdownButtonFormField<TaxType>(
@@ -323,12 +329,13 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                     onChanged: _onTaxTypeChanged,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
                 SizedBox(
-                  width: 68,
+                  width: 74,
                   child: TextField(
                     controller: _taxRateCtrl,
                     decoration: InputDecoration(labelText: s.taxRate),
+                    style: _numStyle,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
@@ -363,6 +370,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                               decoration: InputDecoration(
                                 labelText: s.quantity,
                               ),
+                              style: _numStyle,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                     decimal: true,
@@ -377,6 +385,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                               decoration: InputDecoration(
                                 labelText: s.unitPrice,
                               ),
+                              style: _numStyle,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                     decimal: true,
@@ -470,10 +479,14 @@ class _Totals extends StatelessWidget {
     return value.toStringAsFixed(2);
   }
 
+  /// Fila de importe: cuerpo en 300 (o 700 en el total) con `tnum`, la
+  /// señal tabular de dinero del sistema de diseño Stripe.
   Widget _row(String label, String value, {bool bold = false}) {
-    final style = bold
-        ? const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)
-        : null;
+    final style = TextStyle(
+      fontWeight: bold ? FontWeight.w700 : FontWeight.w300,
+      fontSize: bold ? 16 : null,
+      fontFeatures: [FontFeature.tabularFigures()],
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(

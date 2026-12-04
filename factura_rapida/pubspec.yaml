@@ -31,3 +31,17 @@ flutter:
   assets:
     - assets/fonts/
     - assets/logo.png
+  # Roboto con los pesos del sistema de diseño (300 thin / 400 / 500 / 700).
+  # El sistema del emulador solo trae Roboto-Regular, así que sin empaquetar
+  # Light el peso 300 caería a Regular y perdería la firma tipográfica.
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Roboto-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
