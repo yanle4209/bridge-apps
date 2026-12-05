@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/storage/client_store.dart';
 import '../../core/storage/invoice_history_store.dart';
+import '../../core/storage/invoice_number_store.dart';
 import '../../core/storage/invoice_store.dart';
+import '../../core/storage/logo_store.dart';
+import '../../core/storage/pro_store.dart';
 import '../../core/storage/settings_store.dart';
 import '../../core/theme/app_palette.dart';
 import '../../l10n/app_strings.dart';
@@ -14,11 +18,19 @@ class SplashScreen extends StatelessWidget {
     required this.settings,
     required this.invoiceStore,
     required this.historyStore,
+    required this.pro,
+    required this.clients,
+    required this.numbers,
+    required this.logo,
   });
 
   final SettingsStore settings;
   final InvoiceStore invoiceStore;
   final InvoiceHistoryStore historyStore;
+  final ProStore pro;
+  final ClientStore clients;
+  final InvoiceNumberStore numbers;
+  final LogoStore logo;
 
   void _openInvoice(BuildContext context) {
     Navigator.of(context).pushReplacement(
@@ -27,6 +39,10 @@ class SplashScreen extends StatelessWidget {
           settings: settings,
           store: invoiceStore,
           historyStore: historyStore,
+          pro: pro,
+          clients: clients,
+          numbers: numbers,
+          logo: logo,
         ),
       ),
     );

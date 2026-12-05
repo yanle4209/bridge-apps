@@ -89,6 +89,150 @@ class AppStrings {
   String get iva => TaxType.iva.label(isEs);
   String get salesTax => TaxType.salesTax.label(isEs);
   String get custom => TaxType.custom.label(isEs);
+
+  // Clientes
+  String get clients => isEs ? 'Clientes' : 'Clients';
+  String get clientsEmpty =>
+      isEs ? 'Aún no hay clientes guardados' : 'No saved clients yet';
+  String get clientsEmptyHint => isEs
+      ? 'Guarda a tus clientes para facturarles en dos toques.'
+      : 'Save your clients to invoice them in two taps.';
+  String get searchClients => isEs ? 'Buscar cliente' : 'Search client';
+  String get newClient => isEs ? 'Nuevo cliente' : 'New client';
+  String get editClient => isEs ? 'Editar cliente' : 'Edit client';
+  String get clientDefaultItems =>
+      isEs ? 'Productos habituales' : 'Usual products';
+  String get clientDefaultItemsHint => isEs
+      ? 'Se agregan solos al facturarle.'
+      : 'Added automatically when invoicing them.';
+  String get saveClient => isEs ? 'Guardar cliente' : 'Save client';
+  String get deleteClient => isEs ? 'Eliminar cliente' : 'Delete client';
+  String get deleteClientQuestion => isEs
+      ? 'Este cliente se eliminará del directorio.'
+      : 'This client will be removed from the directory.';
+  String get invoiceThisClient => isEs ? 'Facturar' : 'Invoice';
+  String get pickClient => isEs ? 'Elegir cliente' : 'Pick client';
+  String get clientSaved => isEs ? 'Cliente guardado' : 'Client saved';
+  String get clientPicked =>
+      isEs ? 'Cliente aplicado a la factura' : 'Client applied to the invoice';
+  String get missingClientName =>
+      isEs ? 'Ingresa el nombre del cliente' : 'Enter client name';
+  String clientCount(int count) => isEs
+      ? (count == 1 ? '1 cliente' : '$count clientes')
+      : (count == 1 ? '1 client' : '$count clients');
+
+  // Reporte mensual
+  String get report => isEs ? 'Reporte' : 'Report';
+  String get reportMonthly => isEs ? 'Reporte mensual' : 'Monthly report';
+  String get reportEmpty =>
+      isEs ? 'Sin facturas este mes' : 'No invoices this month';
+  String get reportEmptyHint => isEs
+      ? 'Elige otro mes o emite tu primera factura.'
+      : 'Pick another month or issue your first invoice.';
+  String get reportInvoices => isEs ? 'Facturas' : 'Invoices';
+  String get reportBilled => isEs ? 'Facturado' : 'Billed';
+  String get reportTaxCollected => isEs ? 'Impuesto cobrado' : 'Tax collected';
+  String get reportByClient => isEs ? 'Por cliente' : 'By client';
+  String get reportNoTax =>
+      isEs ? 'Sin impuestos este mes' : 'No tax this month';
+  String get reportNoClients =>
+      isEs ? 'Sin clientes este mes' : 'No clients this month';
+  String reportMonth(int month, int year) {
+    const names = [
+      'enero',
+      'febrero',
+      'marzo',
+      'abril',
+      'mayo',
+      'junio',
+      'julio',
+      'agosto',
+      'septiembre',
+      'octubre',
+      'noviembre',
+      'diciembre',
+    ];
+    const namesEn = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    final label = isEs ? names[month - 1] : namesEn[month - 1];
+    return isEs ? '$label de $year' : '$label $year';
+  }
+
+  // Logo
+  String get logo => isEs ? 'Logo' : 'Logo';
+  String get logoPick =>
+      isEs ? 'Elegir logo de la galería' : 'Pick logo from gallery';
+  String get logoRemove => isEs ? 'Quitar logo' : 'Remove logo';
+  String get logoSaved => isEs ? 'Logo guardado' : 'Logo saved';
+  String get logoRemoved => isEs ? 'Logo eliminado' : 'Logo removed';
+  String get logoHint => isEs
+      ? 'Tu marca encabeza el PDF de cada factura.'
+      : 'Your brand heads the PDF of every invoice.';
+  String get logoPickFailed =>
+      isEs ? 'No se pudo abrir la galería' : 'Could not open the gallery';
+
+  // Numeración
+  String get numbering => isEs ? 'Numeración' : 'Numbering';
+  String get numberingHint => isEs
+      ? 'Folio correlativo automático en cada factura emitida.'
+      : 'Automatic sequential number on every issued invoice.';
+  String get invoiceNumberLabel => isEs ? 'Factura No.' : 'Invoice No.';
+  String get resendInvoice => isEs ? 'Reenviar PDF' : 'Resend PDF';
+  String get invoiceSent =>
+      isEs ? 'PDF listo para compartir' : 'PDF ready to share';
+
+  // Pro / pago
+  String get pro => isEs ? 'Pro' : 'Pro';
+  String get proTitle => isEs ? 'Xpress Invoice Pro' : 'Xpress Invoice Pro';
+  String get proUnlockTitle => isEs ? 'Desbloquea Pro' : 'Unlock Pro';
+  String get proPrice => isEs ? '2 USD · pago único' : 'USD 2 · one-time';
+  String get proPriceHint => isEs
+      ? 'Un solo pago. Sin suscripciones.'
+      : 'One single payment. No subscriptions.';
+  String get proFeatureClients => isEs
+      ? 'Clientes guardados con sus productos habituales'
+      : 'Saved clients with their usual products';
+  String get proFeatureNumbering => isEs
+      ? 'Numeración correlativa automática'
+      : 'Automatic sequential numbering';
+  String get proFeatureLogo =>
+      isEs ? 'Tu logo en cada PDF' : 'Your logo on every PDF';
+  String get proFeatureReport => isEs
+      ? 'Reporte mensual de facturas e impuestos'
+      : 'Monthly report of invoices and tax';
+  String get proBuy => isEs ? 'Comprar por 2 USD' : 'Buy for USD 2';
+  String get proBuying => isEs ? 'Abriendo el pago…' : 'Opening payment…';
+  String get proOpenLinkFailed => isEs
+      ? 'No se pudo abrir el enlace de pago'
+      : 'Could not open the payment link';
+  String get proHaveCode =>
+      isEs ? '¿Ya pagaste? Ingresa tu código' : 'Already paid? Enter your code';
+  String get proCodeLabel => isEs ? 'Código de licencia' : 'License code';
+  String get proActivate => isEs ? 'Activar' : 'Activate';
+  String get proActivated =>
+      isEs ? '¡Pro activado! Disfruta todo.' : 'Pro enabled. Enjoy everything!';
+  String get proInvalidCode => isEs
+      ? 'Ese código no es válido. Revísalo e intenta de nuevo.'
+      : 'That code is not valid. Check it and try again.';
+  String get proActivatedBadge => isEs ? 'Pro activo' : 'Pro active';
+  String get proFooter => isEs
+      ? 'Funciones Pro activas en este dispositivo.'
+      : 'Pro features active on this device.';
+  String get back => isEs ? 'Volver' : 'Back';
+  String get nextMonth => isEs ? 'Mes siguiente' : 'Next month';
+  String get previousMonth => isEs ? 'Mes anterior' : 'Previous month';
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

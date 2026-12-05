@@ -1,16 +1,25 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:printing/printing.dart';
 
 import '../../core/format/money.dart';
 import '../../core/pdf/invoice_pdf.dart';
+import '../../core/storage/client_store.dart';
 import '../../core/storage/invoice_history_store.dart';
+import '../../core/storage/invoice_number_store.dart';
 import '../../core/storage/invoice_store.dart';
+import '../../core/storage/logo_store.dart';
+import '../../core/storage/pro_store.dart';
 import '../../core/storage/settings_store.dart';
 import '../../l10n/app_strings.dart';
+import '../../models/client.dart';
 import '../../models/invoice.dart';
+import '../clients/clients_screen.dart';
 import '../history/invoice_history_screen.dart';
+import '../pro/paywall_screen.dart';
+import '../report/monthly_report_screen.dart';
 import '../settings/settings_screen.dart';
 
 class InvoiceFormScreen extends StatefulWidget {
@@ -19,11 +28,19 @@ class InvoiceFormScreen extends StatefulWidget {
     required this.settings,
     required this.store,
     required this.historyStore,
+    required this.pro,
+    required this.clients,
+    required this.numbers,
+    required this.logo,
   });
 
   final SettingsStore settings;
   final InvoiceStore store;
   final InvoiceHistoryStore historyStore;
+  final ProStore pro;
+  final ClientStore clients;
+  final InvoiceNumberStore numbers;
+  final LogoStore logo;
 
   @override
   State<InvoiceFormScreen> createState() => _InvoiceFormScreenState();
@@ -245,13 +262,87 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
   Future<void> _openHistory() async {
     final selected = await Navigator.of(context).push<Invoice>(
       MaterialPageRoute<Invoice>(
-        builder: (_) => InvoiceHistoryScreen(store: widget.historyStore),
+        builder: (_) => InvoiceHistoryScreen(
+          store: widget.historyStore,
+          pro: widget.pro,
+          logo: widget.logo,
+        ),
       ),
     );
     if (selected == null || !mounted) return;
     _saveTimer?.cancel();
     setState(() => _applyInvoice(selected));
     _scheduleSave();
+  }
+
+  /// Garantiza la licencia Pro antes de abrir una función reservada.
+  /// Devuelve `true` si Pro está activo (o lo acaba de activar).
+  Future<bool> _requirePro() async {
+    if (widget.pro.isPro) return true;
+    final s = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final activated = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => PaywallScreen(pro: widget.pro)),
+    );
+    if (!mounted) return false;
+    setState(() {});
+    final isPro = activated == true || widget.pro.isPro;
+    if (isPro) messenger.showSnackBar(SnackBar(content: Text(s.proActivated)));
+    return isPro;
+  }
+
+  /// Directorio de clientes (Pro): al elegir uno se precargan sus datos
+  /// y sus productos habituales en la factura.
+  Future<void> _pickClient() async {
+    if (!await _requirePro()) return;
+    if (!mounted) return;
+    final s = AppStrings.of(context);
+    final client = await Navigator.of(context).push<Client>(
+      MaterialPageRoute<Client>(
+        builder: (_) => ClientsScreen(store: widget.clients),
+      ),
+    );
+    if (client == null || !mounted) return;
+    _saveTimer?.cancel();
+    setState(() {
+      _clientCtrl.text = client.name;
+      _taxIdCtrl.text = client.taxId;
+      if (client.defaultItems.isNotEmpty) {
+        for (final item in _items) {
+          item.dispose();
+        }
+        _items
+          ..clear()
+          ..addAll(
+            client.defaultItems.map(
+              (item) => _ItemControllers(
+                desc: item.description,
+                qty: _formatNumber(item.quantity),
+                price: _formatNumber(item.unitPrice),
+              ),
+            ),
+          );
+      }
+    });
+    _scheduleSave();
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(s.clientPicked)));
+  }
+
+  /// El directorio desde el icono de la appbar también sirve para
+  /// elegir: al tocar "Facturar" vuelve con el cliente aplicado.
+  Future<void> _openClients() => _pickClient();
+
+  Future<void> _openReport() async {
+    if (!await _requirePro()) return;
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MonthlyReportScreen(store: widget.historyStore),
+      ),
+    );
   }
 
   Future<void> _generate() async {
@@ -280,9 +371,24 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
 
     final invoice = _buildInvoice();
     _saveTimer?.cancel();
+
+    // Función Pro: reserva el folio correlativo al emitir. Solo se
+    // asigna número cuando la licencia está activa, y el contador ya
+    // avanzó aunque luego se cancele el compartir.
+    Uint8List? logoBytes;
+    if (widget.pro.isPro) {
+      invoice.number = await widget.numbers.reserve();
+      logoBytes = await widget.logo.load();
+    }
+
     await widget.store.save(invoice);
 
-    final doc = await InvoicePdf.build(invoice, s);
+    final doc = await InvoicePdf.build(
+      invoice,
+      s,
+      logo: logoBytes,
+      number: invoice.number.isEmpty ? null : invoice.number,
+    );
     final bytes = await doc.save();
     // La factura ya está emitida: queda en el historial aunque luego se
     // cancele el compartir.
@@ -322,11 +428,25 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
             onPressed: _openHistory,
           ),
           IconButton(
+            icon: const Icon(Icons.people_outline),
+            tooltip: s.clients,
+            onPressed: _openClients,
+          ),
+          IconButton(
+            icon: const Icon(Icons.bar_chart_outlined),
+            tooltip: s.reportMonthly,
+            onPressed: _openReport,
+          ),
+          IconButton(
             icon: const Icon(Icons.settings_outlined),
             tooltip: s.settings,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => SettingsScreen(settings: widget.settings),
+                builder: (_) => SettingsScreen(
+                  settings: widget.settings,
+                  pro: widget.pro,
+                  logo: widget.logo,
+                ),
               ),
             ),
           ),
@@ -363,6 +483,16 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
             ),
             const SizedBox(height: 16),
             Text(s.client, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            // Pro: elegir del directorio precarga datos y productos.
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton.tonalIcon(
+                onPressed: _pickClient,
+                icon: const Icon(Icons.person_search_outlined),
+                label: Text(s.pickClient),
+              ),
+            ),
             const SizedBox(height: 8),
             TextField(
               controller: _clientCtrl,

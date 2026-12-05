@@ -83,6 +83,7 @@ class Invoice {
     this.taxRate = 0,
     this.currency = Currency.usd,
     this.notes = '',
+    this.number = '',
     DateTime? createdAt,
   }) : id = id ?? newInvoiceId(),
        items = items ?? [],
@@ -101,6 +102,10 @@ class Invoice {
   double taxRate;
   Currency currency;
   String notes;
+
+  /// Folio correlativo asignado al emitir (función Pro); vacío en la
+  /// versión gratis o en facturas antiguas.
+  String number;
   DateTime createdAt;
 
   double get subtotal =>
@@ -120,6 +125,7 @@ class Invoice {
     'taxRate': taxRate,
     'currency': currency.name,
     'notes': notes,
+    'number': number,
     'createdAt': createdAt.toIso8601String(),
   };
 
@@ -147,6 +153,7 @@ class Invoice {
         orElse: () => Currency.usd,
       ),
       notes: json['notes'] as String? ?? '',
+      number: json['number'] as String? ?? '',
       createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
     );
   }

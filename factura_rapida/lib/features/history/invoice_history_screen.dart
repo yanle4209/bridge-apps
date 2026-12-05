@@ -1,17 +1,33 @@
+import 'dart:typed_data';
+
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:printing/printing.dart';
 
 import '../../core/format/money.dart';
+import '../../core/pdf/invoice_pdf.dart';
 import '../../core/storage/invoice_history_store.dart';
+import '../../core/storage/logo_store.dart';
+import '../../core/storage/pro_store.dart';
 import '../../l10n/app_strings.dart';
 import '../../models/invoice.dart';
 
 /// Historial de facturas emitidas: toca una para volver a abrirla en el
 /// formulario y editarla.
 class InvoiceHistoryScreen extends StatefulWidget {
-  const InvoiceHistoryScreen({super.key, required this.store});
+  const InvoiceHistoryScreen({
+    super.key,
+    required this.store,
+    this.pro,
+    this.logo,
+  });
 
   final InvoiceHistoryStore store;
+
+  /// Con licencia y logo disponibles, cada tarjeta ofrece reenviar el
+  /// PDF al instante (función Pro).
+  final ProStore? pro;
+  final LogoStore? logo;
 
   @override
   State<InvoiceHistoryScreen> createState() => _InvoiceHistoryScreenState();
@@ -24,6 +40,28 @@ class _InvoiceHistoryScreenState extends State<InvoiceHistoryScreen> {
   void initState() {
     super.initState();
     _invoices = widget.store.load();
+  }
+
+  /// Regenera el PDF de una factura ya emitida y lo comparte: sin
+  /// volver a llenar el formulario.
+  Future<void> _resend(Invoice invoice) async {
+    final s = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    Uint8List? logo;
+    if (widget.logo != null) logo = await widget.logo!.load();
+    final doc = await InvoicePdf.build(
+      invoice,
+      s,
+      logo: logo,
+      number: invoice.number.isEmpty ? null : invoice.number,
+    );
+    final bytes = await doc.save();
+    final safeName = invoice.clientName
+        .replaceAll(RegExp(r'[^\w\s-]'), '')
+        .replaceAll(' ', '_');
+    await Printing.sharePdf(bytes: bytes, filename: 'factura_$safeName.pdf');
+    if (!mounted) return;
+    messenger.showSnackBar(SnackBar(content: Text(s.invoiceSent)));
   }
 
   Future<void> _delete(Invoice invoice) async {
@@ -126,7 +164,15 @@ class _InvoiceHistoryScreenState extends State<InvoiceHistoryScreen> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '$date · ${s.itemsCount(invoice.items.length)}',
+                                  [
+                                    // Folio correlativo (Pro) primero.
+                                    if (invoice.number.isNotEmpty)
+                                      '${s.invoiceNumberLabel} ${invoice.number}',
+                                    date,
+                                    s.itemsCount(invoice.items.length),
+                                  ].join(' · '),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: textTheme.bodySmall?.copyWith(
                                     color: scheme.onSurfaceVariant,
                                   ),
@@ -142,6 +188,12 @@ class _InvoiceHistoryScreenState extends State<InvoiceHistoryScreen> {
                               fontFeatures: [FontFeature.tabularFigures()],
                             ),
                           ),
+                          if (widget.pro?.isPro == true)
+                            IconButton(
+                              icon: const Icon(Icons.share_outlined),
+                              tooltip: s.resendInvoice,
+                              onPressed: () => _resend(invoice),
+                            ),
                           IconButton(
                             icon: const Icon(Icons.delete_outline),
                             tooltip: s.deleteInvoice,

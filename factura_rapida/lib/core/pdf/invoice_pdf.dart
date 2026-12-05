@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
@@ -32,7 +34,18 @@ class InvoicePdf {
     );
   }
 
-  static Future<pw.Document> build(Invoice invoice, AppStrings strings) async {
+  /// Construye el PDF de [invoice].
+  ///
+  /// [logo] son los bytes del logo propio del negocio (función Pro);
+  /// cuando existe encabeza el documento en lugar del nombre del
+  /// emisor en texto. [number] es el folio correlativo reservado al
+  /// emitir, o `null` en la versión gratis.
+  static Future<pw.Document> build(
+    Invoice invoice,
+    AppStrings strings, {
+    Uint8List? logo,
+    String? number,
+  }) async {
     final doc = pw.Document();
     // Las fuentes por defecto del paquete pdf no soportan Unicode: sin embeber
     // una TTF los acentos (á, é, í, ó, ñ) salen corruptos en el PDF.
@@ -61,7 +74,42 @@ class InvoicePdf {
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.Expanded(
-                    child: _hasIssuer(invoice)
+                    child: logo != null
+                        // El logo propio encabeza el documento; debajo
+                        // siguen los datos del emisor de siempre.
+                        ? pw.Column(
+                            crossAxisAlignment: pw.CrossAxisAlignment.start,
+                            children: [
+                              pw.Image(
+                                pw.MemoryImage(logo),
+                                height: 40,
+                                fit: pw.BoxFit.contain,
+                                alignment: pw.Alignment.centerLeft,
+                              ),
+                              if (invoice.issuerName.isNotEmpty)
+                                pw.Padding(
+                                  padding: const pw.EdgeInsets.only(top: 6),
+                                  child: pw.Text(
+                                    invoice.issuerName,
+                                    style: pw.TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: pw.FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              if (invoice.issuerTaxId.isNotEmpty)
+                                _labeled(
+                                  strings.taxId,
+                                  formatTaxId(invoice.issuerTaxId),
+                                ),
+                              if (invoice.issuerPhone.isNotEmpty)
+                                _labeled(
+                                  strings.phone,
+                                  formatPhone(invoice.issuerPhone),
+                                ),
+                            ],
+                          )
+                        : _hasIssuer(invoice)
                         ? pw.Column(
                             crossAxisAlignment: pw.CrossAxisAlignment.start,
                             children: [
@@ -93,7 +141,24 @@ class InvoicePdf {
                             ),
                           ),
                   ),
-                  pw.Text(date, style: const pw.TextStyle(fontSize: 11)),
+                  // Folio correlativo (Pro) sobre la fecha.
+                  pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.end,
+                    children: [
+                      if (number != null)
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.only(bottom: 4),
+                          child: pw.Text(
+                            '${strings.invoiceNumberLabel} $number',
+                            style: pw.TextStyle(
+                              fontSize: 11,
+                              fontWeight: pw.FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      pw.Text(date, style: const pw.TextStyle(fontSize: 11)),
+                    ],
+                  ),
                 ],
               ),
               pw.SizedBox(height: 8),

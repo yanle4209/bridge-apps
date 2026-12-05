@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/storage/client_store.dart';
 import 'core/storage/invoice_history_store.dart';
+import 'core/storage/invoice_number_store.dart';
 import 'core/storage/invoice_store.dart';
+import 'core/storage/logo_store.dart';
+import 'core/storage/pro_store.dart';
 import 'core/storage/settings_store.dart';
 import 'core/theme/app_theme.dart';
 import 'features/splash/splash_screen.dart';
@@ -13,11 +17,19 @@ class App extends StatefulWidget {
     required this.settings,
     required this.invoiceStore,
     required this.historyStore,
+    required this.pro,
+    required this.clients,
+    required this.numbers,
+    required this.logo,
   });
 
   final SettingsStore settings;
   final InvoiceStore invoiceStore;
   final InvoiceHistoryStore historyStore;
+  final ProStore pro;
+  final ClientStore clients;
+  final InvoiceNumberStore numbers;
+  final LogoStore logo;
 
   @override
   State<App> createState() => _AppState();
@@ -56,6 +68,10 @@ class _AppState extends State<App> {
         settings: widget.settings,
         invoiceStore: widget.invoiceStore,
         historyStore: widget.historyStore,
+        pro: widget.pro,
+        clients: widget.clients,
+        numbers: widget.numbers,
+        logo: widget.logo,
       ),
     );
   }
