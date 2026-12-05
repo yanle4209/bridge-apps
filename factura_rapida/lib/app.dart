@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/storage/backup_store.dart';
 import 'core/storage/client_store.dart';
+import 'core/storage/config_store.dart';
 import 'core/storage/invoice_history_store.dart';
+import 'core/storage/ncf_store.dart';
 import 'core/storage/invoice_number_store.dart';
 import 'core/storage/invoice_store.dart';
 import 'core/storage/logo_store.dart';
@@ -21,6 +24,9 @@ class App extends StatefulWidget {
     required this.clients,
     required this.numbers,
     required this.logo,
+    required this.backup,
+    required this.config,
+    required this.ncf,
   });
 
   final SettingsStore settings;
@@ -30,6 +36,9 @@ class App extends StatefulWidget {
   final ClientStore clients;
   final InvoiceNumberStore numbers;
   final LogoStore logo;
+  final BackupStore backup;
+  final ConfigStore config;
+  final NcfStore ncf;
 
   @override
   State<App> createState() => _AppState();
@@ -72,6 +81,9 @@ class _AppState extends State<App> {
         clients: widget.clients,
         numbers: widget.numbers,
         logo: widget.logo,
+        backup: widget.backup,
+        config: widget.config,
+        ncf: widget.ncf,
       ),
     );
   }

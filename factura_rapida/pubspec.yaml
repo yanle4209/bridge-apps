@@ -23,6 +23,9 @@ dependencies:
   crypto: ^3.0.8
   url_launcher: ^6.3.3
   image_picker: ^1.2.4
+  file_picker: ^11.0.3
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:

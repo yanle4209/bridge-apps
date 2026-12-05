@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Aviso mensual de facturar (recordatorio): obligatorio en
+         Android 13+ para mostrar notificaciones. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Factura Rápida"
         android:name="${applicationName}"

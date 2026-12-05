@@ -43,4 +43,8 @@ class SettingsStore extends ChangeNotifier {
     await _prefs.setString(_keyTheme, v);
     notifyListeners();
   }
+
+  /// Vuelve a leer las preferencias y avisa a la UI. Se usa tras
+  /// restaurar un respaldo, cuando los valores cambiaron por fuera.
+  void reload() => notifyListeners();
 }

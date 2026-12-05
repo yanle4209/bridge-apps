@@ -64,6 +64,7 @@ class AppStrings {
       : 'The current invoice data will be cleared.';
   String get discard => isEs ? 'Descartar' : 'Discard';
   String get cancel => isEs ? 'Cancelar' : 'Cancel';
+  String get saved => isEs ? 'Guardado' : 'Saved';
   String get removeItem => isEs ? 'Eliminar ítem' : 'Remove item';
 
   // Historial
@@ -193,7 +194,131 @@ class AppStrings {
   String get invoiceSent =>
       isEs ? 'PDF listo para compartir' : 'PDF ready to share';
 
-  // Pro / pago
+  // Respaldo (gratis)
+  String get backup => isEs ? 'Respaldo' : 'Backup';
+  String get backupExport => isEs ? 'Exportar respaldo' : 'Export backup';
+  String get backupImport => isEs ? 'Importar respaldo' : 'Import backup';
+  String get backupHint => isEs
+      ? 'Clientes, facturas, licencia y ajustes en un archivo.'
+      : 'Clients, invoices, license and settings in one file.';
+  String get backupExported =>
+      isEs ? 'Respaldo listo para compartir' : 'Backup ready to share';
+  String get backupImported => isEs ? 'Respaldo restaurado' : 'Backup restored';
+  String get backupInvalid => isEs
+      ? 'Ese archivo no es un respaldo de Factura Rápida.'
+      : 'That file is not a Quick Invoice backup.';
+  String get backupReplaceQuestion => isEs
+      ? 'Se reemplazará todo lo guardado en este dispositivo por el '
+            'contenido del respaldo. ¿Continuar?'
+      : 'Everything stored on this device will be replaced by the '
+            'backup contents. Continue?';
+  String get backupFailed => isEs
+      ? 'No se pudo completar la operación'
+      : 'The operation could not be completed';
+
+  // WhatsApp (gratis)
+  String get sendWhatsApp => isEs ? 'Enviar por WhatsApp' : 'Send on WhatsApp';
+  String get whatsappUnavailable =>
+      isEs ? 'No se pudo abrir WhatsApp' : 'Could not open WhatsApp';
+  String whatsappMessage({
+    required String client,
+    required String total,
+    required String date,
+  }) => isEs
+      ? 'Hola $client, tu factura por $total del $date está lista. '
+            '¡Gracias!'
+      : 'Hi $client, your invoice for $total dated $date is ready. '
+            'Thank you!';
+
+  // QR de pago (Pro)
+  String get paymentLinkLabel => isEs ? 'Enlace de pago' : 'Payment link';
+  String get paymentLinkHint => isEs
+      ? 'Stripe Payment Link o Mercado Pago: el cliente escanea el QR '
+            'y paga.'
+      : 'Stripe Payment Link or Mercado Pay: the client scans the QR '
+            'and pays.';
+  String get paymentLinkInvalid => isEs
+      ? 'Pega un enlace que empiece por https://'
+      : 'Paste a link that starts with https://';
+  String get paymentQrCaption => isEs ? 'Escanea para pagar' : 'Scan to pay';
+  String get paymentQrEmpty => isEs
+      ? 'Configura el enlace de pago en Ajustes para ver el QR.'
+      : 'Set the payment link in Settings to see the QR.';
+
+  // NCF / comprobante fiscal (Pro)
+  String get ncf => isEs ? 'Comprobante fiscal' : 'Tax receipt';
+  String get ncfHint => isEs
+      ? 'Asigna NCF de la DGII (B01/B02) sin huecos en la secuencia.'
+      : 'Assigns DGII tax receipts (B01/B02) with no gaps in the sequence.';
+  String get ncfLabel => isEs ? 'NCF' : 'NCF';
+  String get ncfEnable => isEs
+      ? 'Asignar NCF a cada factura'
+      : 'Assign a tax receipt to each invoice';
+  String get ncfDefaultLabel => isEs ? 'Tipo por defecto' : 'Default type';
+  String get ncfSequence =>
+      isEs ? 'Último NCF asignado' : 'Last assigned receipt';
+  String get ncfNext => isEs ? 'Próximo NCF' : 'Next receipt';
+  String get creditNote => isEs ? 'Nota de crédito' : 'Credit note';
+  String get creditNoteHint => isEs
+      ? 'Anula una factura con un NCF B04 correlativo.'
+      : 'Cancels an invoice with a sequential B04 receipt.';
+  String get creditNoteCreate =>
+      isEs ? 'Emitir nota de crédito' : 'Issue credit note';
+  String get creditNoteDone =>
+      isEs ? 'Nota de crédito emitida' : 'Credit note issued';
+  String get creditNoteConfirm => isEs
+      ? 'Se emitirá una nota de crédito (B04) que reduce a cero la '
+            'factura seleccionada. ¿Continuar?'
+      : 'A credit note (B04) that zeroes out the selected invoice will '
+            'be issued. Continue?';
+
+  // Plantillas de PDF (Pro)
+  String get pdfTemplate => isEs ? 'Plantilla del PDF' : 'PDF template';
+  String get pdfTemplateHint => isEs
+      ? 'Elige el diseño de cada factura.'
+      : 'Choose the design for every invoice.';
+  String get pdfTemplateApplied => isEs
+      ? 'Plantilla aplicada a las próximas facturas'
+      : 'Template applied to future invoices';
+
+  // Recordatorio mensual (Pro)
+  String get reminder => isEs ? 'Recordatorio' : 'Reminder';
+  String get reminderHint => isEs
+      ? 'Aviso mensual para que no se te pase facturar.'
+      : 'Monthly nudge so you never miss invoicing.';
+  String get reminderEnable =>
+      isEs ? 'Recordarme facturar cada mes' : 'Remind me to invoice monthly';
+  String get reminderDay => isEs ? 'Día del aviso' : 'Reminder day';
+  String get reminderEnabled => isEs
+      ? 'Aviso activo: te avisaremos el día elegido.'
+      : 'Reminder on: we will notify you on the chosen day.';
+  String get reminderPermissionNeeded => isEs
+      ? 'Activa el permiso de notificaciones para recibir el aviso.'
+      : 'Allow notifications to receive the reminder.';
+  String reminderFired(int day) => isEs
+      ? 'Es el día $day: ¿ya emitiste las facturas de este mes?'
+      : 'It is day $day: have you issued this month’s invoices?';
+
+  // Exportar a CSV (Pro)
+  String get exportCsv => isEs ? 'Exportar a CSV' : 'Export to CSV';
+  String get exportCsvHint => isEs
+      ? 'Archivo para el contador (Excel o Google Sheets).'
+      : 'File for your accountant (Excel or Google Sheets).';
+  String get exportCsvDone =>
+      isEs ? 'CSV listo para compartir' : 'CSV ready to share';
+  String get exportCsvEmpty =>
+      isEs ? 'Aún no hay facturas que exportar.' : 'No invoices to export yet.';
+
+  // Ticket térmico 58 mm (Pro)
+  String get ticket => isEs ? 'Ticket térmico' : 'Thermal ticket';
+  String get ticketHint => isEs
+      ? 'Formato de 58 mm para impresora térmica de tienda o delivery.'
+      : '58 mm format for shop or delivery thermal printers.';
+  String get ticketPrint => isEs ? 'Imprimir ticket' : 'Print ticket';
+  String get ticketUnavailable => isEs
+      ? 'No hay impresora térmica disponible'
+      : 'No thermal printer available';
+
   String get pro => isEs ? 'Pro' : 'Pro';
   String get proTitle => isEs ? 'Xpress Invoice Pro' : 'Xpress Invoice Pro';
   String get proUnlockTitle => isEs ? 'Desbloquea Pro' : 'Unlock Pro';

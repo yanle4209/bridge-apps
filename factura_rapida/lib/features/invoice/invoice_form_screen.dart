@@ -6,8 +6,11 @@ import 'package:printing/printing.dart';
 
 import '../../core/format/money.dart';
 import '../../core/pdf/invoice_pdf.dart';
+import '../../core/storage/backup_store.dart';
 import '../../core/storage/client_store.dart';
+import '../../core/storage/config_store.dart';
 import '../../core/storage/invoice_history_store.dart';
+import '../../core/storage/ncf_store.dart';
 import '../../core/storage/invoice_number_store.dart';
 import '../../core/storage/invoice_store.dart';
 import '../../core/storage/logo_store.dart';
@@ -32,6 +35,9 @@ class InvoiceFormScreen extends StatefulWidget {
     required this.clients,
     required this.numbers,
     required this.logo,
+    required this.backup,
+    required this.config,
+    required this.ncf,
   });
 
   final SettingsStore settings;
@@ -41,6 +47,9 @@ class InvoiceFormScreen extends StatefulWidget {
   final ClientStore clients;
   final InvoiceNumberStore numbers;
   final LogoStore logo;
+  final BackupStore backup;
+  final ConfigStore config;
+  final NcfStore ncf;
 
   @override
   State<InvoiceFormScreen> createState() => _InvoiceFormScreenState();
@@ -75,6 +84,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
   final _issuerPhoneCtrl = TextEditingController();
   final _clientCtrl = TextEditingController();
   final _taxIdCtrl = TextEditingController();
+  final _clientPhoneCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
   final _taxRateCtrl = TextEditingController(text: '0');
 
@@ -112,6 +122,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
     _issuerPhoneCtrl.text = invoice.issuerPhone;
     _clientCtrl.text = invoice.clientName;
     _taxIdCtrl.text = invoice.clientTaxId;
+    _clientPhoneCtrl.text = invoice.clientPhone;
     _notesCtrl.text = invoice.notes;
     _taxRateCtrl.text = _formatNumber(invoice.taxRate);
     _currency = invoice.currency;
@@ -142,6 +153,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
     _issuerPhoneCtrl.dispose();
     _clientCtrl.dispose();
     _taxIdCtrl.dispose();
+    _clientPhoneCtrl.dispose();
     _notesCtrl.dispose();
     _taxRateCtrl.dispose();
     for (final item in _items) {
@@ -166,6 +178,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
       issuerPhone: _issuerPhoneCtrl.text.trim(),
       clientName: _clientCtrl.text.trim(),
       clientTaxId: _taxIdCtrl.text.trim(),
+      clientPhone: _clientPhoneCtrl.text.trim(),
       currency: _currency,
       taxType: _taxType,
       taxRate: _parse(_taxRateCtrl.text),
@@ -243,6 +256,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
       _issuerPhoneCtrl.clear();
       _clientCtrl.clear();
       _taxIdCtrl.clear();
+      _clientPhoneCtrl.clear();
       _notesCtrl.clear();
       _taxRateCtrl.text = '0';
       _currency = Currency.usd;
@@ -266,6 +280,9 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
           store: widget.historyStore,
           pro: widget.pro,
           logo: widget.logo,
+          numbers: widget.numbers,
+          ncf: widget.ncf,
+          config: widget.config,
         ),
       ),
     );
@@ -307,6 +324,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
     setState(() {
       _clientCtrl.text = client.name;
       _taxIdCtrl.text = client.taxId;
+      _clientPhoneCtrl.text = client.phone;
       if (client.defaultItems.isNotEmpty) {
         for (final item in _items) {
           item.dispose();
@@ -379,6 +397,13 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
     if (widget.pro.isPro) {
       invoice.number = await widget.numbers.reserve();
       logoBytes = await widget.logo.load();
+      // NCF (Pro): solo si está activado en Ajustes; la secuencia
+      // avanza aunque luego se cancele el compartir.
+      if (widget.config.ncfEnabled) {
+        invoice.ncf = await widget.ncf.reserve(
+          NcfTypeX.parse(widget.config.ncfDefault),
+        );
+      }
     }
 
     await widget.store.save(invoice);
@@ -388,6 +413,8 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
       s,
       logo: logoBytes,
       number: invoice.number.isEmpty ? null : invoice.number,
+      paymentLink: widget.pro.isPro ? widget.config.paymentLink : '',
+      template: widget.config.template,
     );
     final bytes = await doc.save();
     // La factura ya está emitida: queda en el historial aunque luego se
@@ -446,6 +473,9 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                   settings: widget.settings,
                   pro: widget.pro,
                   logo: widget.logo,
+                  backup: widget.backup,
+                  config: widget.config,
+                  ncf: widget.ncf,
                 ),
               ),
             ),
@@ -503,6 +533,13 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
             TextField(
               controller: _taxIdCtrl,
               decoration: InputDecoration(labelText: s.clientTaxId),
+              onChanged: (_) => _scheduleSave(),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _clientPhoneCtrl,
+              decoration: InputDecoration(labelText: s.phone),
+              keyboardType: TextInputType.phone,
               onChanged: (_) => _scheduleSave(),
             ),
             const SizedBox(height: 12),

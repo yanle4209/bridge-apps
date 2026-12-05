@@ -9,6 +9,7 @@ import '../../l10n/app_strings.dart';
 import '../../models/invoice.dart';
 import '../format/contact.dart';
 import '../format/money.dart';
+import '../storage/config_store.dart';
 
 class InvoicePdf {
   /// La factura trae datos de emisor si alguno de los tres campos tiene
@@ -39,12 +40,18 @@ class InvoicePdf {
   /// [logo] son los bytes del logo propio del negocio (función Pro);
   /// cuando existe encabeza el documento en lugar del nombre del
   /// emisor en texto. [number] es el folio correlativo reservado al
-  /// emitir, o `null` en la versión gratis.
+  /// emitir, o `null` en la versión gratis. [paymentLink] (Pro) es el
+  /// enlace de cobro que se muestra como QR al pie. [template] elige
+  /// el diseño: clásica, moderna o compacta. [documentType] añade un
+  /// rótulo en negrita (p. ej. "Nota de crédito") bajo la cabecera.
   static Future<pw.Document> build(
     Invoice invoice,
     AppStrings strings, {
     Uint8List? logo,
     String? number,
+    String paymentLink = '',
+    PdfTemplate template = PdfTemplate.classic,
+    String? documentType,
   }) async {
     final doc = pw.Document();
     // Las fuentes por defecto del paquete pdf no soportan Unicode: sin embeber
@@ -60,110 +67,34 @@ class InvoicePdf {
     final money = Money(invoice.currency, isEs: isEs);
     final date = DateFormat.yMMMd(isEs ? 'es' : 'en').format(invoice.createdAt);
     final taxLabel = invoice.taxType.label(isEs);
+    final link = paymentLink.trim();
 
     doc.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
         theme: theme,
+        margin: switch (template) {
+          // La compacta aprovecha el papel: márgenes estrechos.
+          PdfTemplate.minimal => const pw.EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 28,
+          ),
+          _ => const pw.EdgeInsets.all(48),
+        },
         build: (context) {
           return pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Expanded(
-                    child: logo != null
-                        // El logo propio encabeza el documento; debajo
-                        // siguen los datos del emisor de siempre.
-                        ? pw.Column(
-                            crossAxisAlignment: pw.CrossAxisAlignment.start,
-                            children: [
-                              pw.Image(
-                                pw.MemoryImage(logo),
-                                height: 40,
-                                fit: pw.BoxFit.contain,
-                                alignment: pw.Alignment.centerLeft,
-                              ),
-                              if (invoice.issuerName.isNotEmpty)
-                                pw.Padding(
-                                  padding: const pw.EdgeInsets.only(top: 6),
-                                  child: pw.Text(
-                                    invoice.issuerName,
-                                    style: pw.TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: pw.FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              if (invoice.issuerTaxId.isNotEmpty)
-                                _labeled(
-                                  strings.taxId,
-                                  formatTaxId(invoice.issuerTaxId),
-                                ),
-                              if (invoice.issuerPhone.isNotEmpty)
-                                _labeled(
-                                  strings.phone,
-                                  formatPhone(invoice.issuerPhone),
-                                ),
-                            ],
-                          )
-                        : _hasIssuer(invoice)
-                        ? pw.Column(
-                            crossAxisAlignment: pw.CrossAxisAlignment.start,
-                            children: [
-                              if (invoice.issuerName.isNotEmpty)
-                                pw.Text(
-                                  invoice.issuerName,
-                                  style: pw.TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: pw.FontWeight.bold,
-                                  ),
-                                ),
-                              if (invoice.issuerTaxId.isNotEmpty)
-                                _labeled(
-                                  strings.taxId,
-                                  formatTaxId(invoice.issuerTaxId),
-                                ),
-                              if (invoice.issuerPhone.isNotEmpty)
-                                _labeled(
-                                  strings.phone,
-                                  formatPhone(invoice.issuerPhone),
-                                ),
-                            ],
-                          )
-                        : pw.Text(
-                            strings.appTitle,
-                            style: pw.TextStyle(
-                              fontSize: 22,
-                              fontWeight: pw.FontWeight.bold,
-                            ),
-                          ),
-                  ),
-                  // Folio correlativo (Pro) sobre la fecha.
-                  pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.end,
-                    children: [
-                      if (number != null)
-                        pw.Padding(
-                          padding: const pw.EdgeInsets.only(bottom: 4),
-                          child: pw.Text(
-                            '${strings.invoiceNumberLabel} $number',
-                            style: pw.TextStyle(
-                              fontSize: 11,
-                              fontWeight: pw.FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      pw.Text(date, style: const pw.TextStyle(fontSize: 11)),
-                    ],
-                  ),
-                ],
-              ),
-              pw.SizedBox(height: 8),
-              pw.Divider(),
-              pw.SizedBox(height: 8),
+              // La moderna abre con una banda de color con el total.
+              if (template == PdfTemplate.modern) ...[
+                _modernHeader(invoice, strings, money, number, date, logo),
+                pw.SizedBox(height: 16),
+              ] else ...[
+                _classicHeader(invoice, strings, logo, number, date),
+                pw.SizedBox(height: 8),
+                pw.Divider(),
+                pw.SizedBox(height: 8),
+              ],
               pw.Text(
                 '${strings.client}: ${invoice.clientName}',
                 style: pw.TextStyle(
@@ -171,8 +102,26 @@ class InvoicePdf {
                   fontWeight: pw.FontWeight.bold,
                 ),
               ),
+              // Nota de crédito: rótulo visible para que nadie la
+              // confunda con la factura original.
+              if (documentType != null)
+                pw.Padding(
+                  padding: const pw.EdgeInsets.only(bottom: 4),
+                  child: pw.Text(
+                    documentType,
+                    style: pw.TextStyle(
+                      fontSize: 13,
+                      fontWeight: pw.FontWeight.bold,
+                      color: PdfColor.fromHex('#B3261E'),
+                    ),
+                  ),
+                ),
               if (invoice.clientTaxId.isNotEmpty)
                 _labeled(strings.taxId, formatTaxId(invoice.clientTaxId)),
+              // NCF (DGII): se imprime junto al cliente, como exige
+              // el comprobante fiscal.
+              if (invoice.ncf.isNotEmpty)
+                _labeled(strings.ncfLabel, invoice.ncf),
               pw.SizedBox(height: 12),
               pw.TableHelper.fromTextArray(
                 headerStyle: pw.TextStyle(
@@ -221,13 +170,31 @@ class InvoicePdf {
                         '${money.format(invoice.taxAmount)}',
                       ),
                     pw.SizedBox(height: 4),
-                    pw.Text(
-                      '${strings.total}: ${money.format(invoice.total)}',
-                      style: pw.TextStyle(
-                        fontSize: 14,
-                        fontWeight: pw.FontWeight.bold,
+                    if (template == PdfTemplate.modern)
+                      // Destacado en banda: el total es lo que se lee.
+                      pw.Container(
+                        padding: const pw.EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        color: PdfColor.fromHex('#0D253D'),
+                        child: pw.Text(
+                          '${strings.total}: ${money.format(invoice.total)}',
+                          style: pw.TextStyle(
+                            fontSize: 14,
+                            fontWeight: pw.FontWeight.bold,
+                            color: PdfColors.white,
+                          ),
+                        ),
+                      )
+                    else
+                      pw.Text(
+                        '${strings.total}: ${money.format(invoice.total)}',
+                        style: pw.TextStyle(
+                          fontSize: 14,
+                          fontWeight: pw.FontWeight.bold,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -239,11 +206,252 @@ class InvoicePdf {
                 ),
                 pw.Text(invoice.notes),
               ],
+              // QR de pago (Pro): el cliente escanea y paga.
+              if (link.isNotEmpty) ...[
+                pw.SizedBox(height: 20),
+                _paymentQr(link, strings),
+              ],
+              // Pie de página: folio y NCF en la compacta van aquí.
+              if (template == PdfTemplate.minimal &&
+                  (number != null || invoice.ncf.isNotEmpty)) ...[
+                pw.SizedBox(height: 12),
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    if (number != null)
+                      pw.Text(
+                        '${strings.invoiceNumberLabel} $number',
+                        style: pw.TextStyle(
+                          fontSize: 10,
+                          fontWeight: pw.FontWeight.bold,
+                        ),
+                      )
+                    else
+                      pw.SizedBox(),
+                    if (invoice.ncf.isNotEmpty)
+                      pw.Text(
+                        '${strings.ncfLabel}: ${invoice.ncf}',
+                        style: const pw.TextStyle(fontSize: 10),
+                      )
+                    else
+                      pw.SizedBox(),
+                  ],
+                ),
+              ],
             ],
           );
         },
       ),
     );
     return doc;
+  }
+
+  /// Cabecera de las plantillas clásica y compacta: emisor a la
+  /// izquierda, folio y fecha a la derecha (la actual).
+  static pw.Widget _classicHeader(
+    Invoice invoice,
+    AppStrings strings,
+    Uint8List? logo,
+    String? number,
+    String date,
+  ) {
+    return pw.Row(
+      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Expanded(
+          child: logo != null
+              // El logo propio encabeza el documento; debajo
+              // siguen los datos del emisor de siempre.
+              ? pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Image(
+                      pw.MemoryImage(logo),
+                      height: 40,
+                      fit: pw.BoxFit.contain,
+                      alignment: pw.Alignment.centerLeft,
+                    ),
+                    if (invoice.issuerName.isNotEmpty)
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.only(top: 6),
+                        child: pw.Text(
+                          invoice.issuerName,
+                          style: pw.TextStyle(
+                            fontSize: 14,
+                            fontWeight: pw.FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    if (invoice.issuerTaxId.isNotEmpty)
+                      _labeled(strings.taxId, formatTaxId(invoice.issuerTaxId)),
+                    if (invoice.issuerPhone.isNotEmpty)
+                      _labeled(strings.phone, formatPhone(invoice.issuerPhone)),
+                  ],
+                )
+              : _hasIssuer(invoice)
+              ? pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    if (invoice.issuerName.isNotEmpty)
+                      pw.Text(
+                        invoice.issuerName,
+                        style: pw.TextStyle(
+                          fontSize: 16,
+                          fontWeight: pw.FontWeight.bold,
+                        ),
+                      ),
+                    if (invoice.issuerTaxId.isNotEmpty)
+                      _labeled(strings.taxId, formatTaxId(invoice.issuerTaxId)),
+                    if (invoice.issuerPhone.isNotEmpty)
+                      _labeled(strings.phone, formatPhone(invoice.issuerPhone)),
+                  ],
+                )
+              : pw.Text(
+                  strings.appTitle,
+                  style: pw.TextStyle(
+                    fontSize: 22,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
+                ),
+        ),
+        // Folio correlativo (Pro) sobre la fecha.
+        pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.end,
+          children: [
+            if (number != null)
+              pw.Padding(
+                padding: const pw.EdgeInsets.only(bottom: 4),
+                child: pw.Text(
+                  '${strings.invoiceNumberLabel} $number',
+                  style: pw.TextStyle(
+                    fontSize: 11,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
+                ),
+              ),
+            pw.Text(date, style: const pw.TextStyle(fontSize: 11)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Cabecera de la plantilla moderna: banda oscura con el nombre del
+  /// negocio y, a la derecha, el total destacado.
+  static pw.Widget _modernHeader(
+    Invoice invoice,
+    AppStrings strings,
+    Money money,
+    String? number,
+    String date,
+    Uint8List? logo,
+  ) {
+    return pw.Container(
+      padding: const pw.EdgeInsets.all(16),
+      color: PdfColor.fromHex('#0D253D'),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Expanded(
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                if (logo != null)
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.only(bottom: 6),
+                    child: pw.Image(
+                      pw.MemoryImage(logo),
+                      height: 32,
+                      fit: pw.BoxFit.contain,
+                      alignment: pw.Alignment.centerLeft,
+                    ),
+                  ),
+                pw.Text(
+                  invoice.issuerName.isNotEmpty
+                      ? invoice.issuerName
+                      : strings.appTitle,
+                  style: pw.TextStyle(
+                    fontSize: 16,
+                    fontWeight: pw.FontWeight.bold,
+                    color: PdfColors.white,
+                  ),
+                ),
+                if (invoice.issuerTaxId.isNotEmpty)
+                  pw.Text(
+                    '${strings.taxId}: ${formatTaxId(invoice.issuerTaxId)}',
+                    style: const pw.TextStyle(
+                      fontSize: 11,
+                      color: PdfColors.white,
+                    ),
+                  ),
+                if (invoice.issuerPhone.isNotEmpty)
+                  pw.Text(
+                    '${strings.phone}: ${formatPhone(invoice.issuerPhone)}',
+                    style: const pw.TextStyle(
+                      fontSize: 11,
+                      color: PdfColors.white,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.end,
+            children: [
+              if (number != null)
+                pw.Padding(
+                  padding: const pw.EdgeInsets.only(bottom: 4),
+                  child: pw.Text(
+                    '${strings.invoiceNumberLabel} $number',
+                    style: pw.TextStyle(
+                      fontSize: 11,
+                      fontWeight: pw.FontWeight.bold,
+                      color: PdfColors.white,
+                    ),
+                  ),
+                ),
+              pw.Text(
+                date,
+                style: const pw.TextStyle(fontSize: 11, color: PdfColors.white),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// QR del enlace de cobro con su pie de texto.
+  static pw.Widget _paymentQr(String link, AppStrings strings) {
+    return pw.Row(
+      children: [
+        pw.BarcodeWidget(
+          barcode: pw.Barcode.qrCode(),
+          data: link,
+          width: 72,
+          height: 72,
+          drawText: false,
+        ),
+        pw.SizedBox(width: 12),
+        pw.Expanded(
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text(
+                strings.paymentQrCaption,
+                style: pw.TextStyle(
+                  fontSize: 12,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              pw.SizedBox(height: 2),
+              pw.Text(link, style: const pw.TextStyle(fontSize: 9)),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }

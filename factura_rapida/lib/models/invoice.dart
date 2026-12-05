@@ -78,6 +78,9 @@ class Invoice {
     this.issuerPhone = '',
     this.clientName = '',
     this.clientTaxId = '',
+    this.clientPhone = '',
+    this.ncf = '',
+    this.isCreditNote = false,
     List<InvoiceItem>? items,
     this.taxType = TaxType.none,
     this.taxRate = 0,
@@ -97,6 +100,18 @@ class Invoice {
   String issuerPhone;
   String clientName;
   String clientTaxId;
+
+  /// Teléfono del cliente, para poder enviarle la factura por
+  /// WhatsApp desde el historial.
+  String clientPhone;
+
+  /// NCF asignado (comprobante fiscal DGII), vacío si no está
+  /// activado. Se reserva al emitir y nunca se reutiliza.
+  String ncf;
+
+  /// `true` si el documento es una nota de crédito (B04) que anula
+  /// otra factura: así no se le puede emitir una nota encima.
+  bool isCreditNote;
   List<InvoiceItem> items;
   TaxType taxType;
   double taxRate;
@@ -120,6 +135,9 @@ class Invoice {
     'issuerPhone': issuerPhone,
     'clientName': clientName,
     'clientTaxId': clientTaxId,
+    'clientPhone': clientPhone,
+    'ncf': ncf,
+    'isCreditNote': isCreditNote,
     'items': items.map((item) => item.toJson()).toList(),
     'taxType': taxType.name,
     'taxRate': taxRate,
@@ -143,6 +161,9 @@ class Invoice {
       issuerPhone: json['issuerPhone'] as String? ?? '',
       clientName: json['clientName'] as String? ?? '',
       clientTaxId: json['clientTaxId'] as String? ?? '',
+      clientPhone: json['clientPhone'] as String? ?? '',
+      ncf: json['ncf'] as String? ?? '',
+      isCreditNote: json['isCreditNote'] as bool? ?? false,
       items: (json['items'] as List<dynamic>? ?? const [])
           .map((item) => InvoiceItem.fromJson(item as Map<String, dynamic>))
           .toList(),

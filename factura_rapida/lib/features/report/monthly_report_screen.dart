@@ -1,7 +1,12 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:io';
 
-import '../../core/report/monthly_report.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
 import '../../core/format/money.dart';
+import '../../core/report/monthly_report.dart';
+import '../../core/report/report_csv.dart';
 import '../../core/storage/invoice_history_store.dart';
 import '../../l10n/app_strings.dart';
 import '../../models/invoice.dart';
@@ -33,6 +38,32 @@ class _MonthlyReportScreenState extends State<MonthlyReportScreen> {
     setState(() => _month = DateTime(_month.year, _month.month + delta));
   }
 
+  /// Escribe las facturas del mes en un CSV y lo abre en el selector
+  /// de compartir: el contador lo importa directo en Excel.
+  Future<void> _exportCsv(List<Invoice> invoices) async {
+    final s = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final csv = ReportCsv.build(invoices, isEs: s.isEs);
+      final dir = await getTemporaryDirectory();
+      final file = File(
+        '${dir.path}/facturas_'
+        '${_month.year}-${_month.month.toString().padLeft(2, '0')}.csv',
+      );
+      await file.writeAsString(csv, flush: true);
+      await Share.shareXFiles(
+        [XFile(file.path)],
+        subject: s.exportCsv,
+        fileNameOverrides: [file.path.split('/').last],
+      );
+      if (!mounted) return;
+      messenger.showSnackBar(SnackBar(content: Text(s.exportCsvDone)));
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(SnackBar(content: Text(s.backupFailed)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
@@ -42,7 +73,18 @@ class _MonthlyReportScreenState extends State<MonthlyReportScreen> {
     final report = MonthlyReport.from(_all, _month.year, _month.month);
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.reportMonthly)),
+      appBar: AppBar(
+        title: Text(s.reportMonthly),
+        actions: [
+          // Exportar a CSV (Pro): el reporte es función Pro.
+          if (!report.isEmpty)
+            IconButton(
+              icon: const Icon(Icons.table_view_outlined),
+              tooltip: s.exportCsv,
+              onPressed: () => _exportCsv(report.invoices),
+            ),
+        ],
+      ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
         children: [
