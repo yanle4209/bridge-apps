@@ -120,6 +120,7 @@ class _InvoiceHistoryScreenState extends State<InvoiceHistoryScreen> {
       await Printing.layoutPdf(
         onLayout: (_) => doc.save(),
         name: 'ticket_${invoice.number.isEmpty ? invoice.id : invoice.number}',
+        format: TicketPdf.format,
       );
       if (!mounted) return;
       messenger.showSnackBar(SnackBar(content: Text(s.ticketPrint)));

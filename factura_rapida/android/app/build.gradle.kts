@@ -6,10 +6,14 @@ plugins {
 
 android {
     namespace = "com.yanle.factura_rapida"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 exige la API 37 (Android 17).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Requerido por flutter_local_notifications (API de calendario
+        // descontinuada sin desugar_jdk_libs).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -46,4 +50,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

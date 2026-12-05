@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -172,7 +173,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/factura_rapida-respaldo.json');
       await file.writeAsString(json, flush: true);
-      await Share.shareXFiles([XFile(file.path)], subject: s.backup);
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(file.path)], subject: s.backup),
+      );
       if (!mounted) return;
       messenger.showSnackBar(SnackBar(content: Text(s.backupExported)));
     } catch (_) {
@@ -186,12 +189,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _importBackup() async {
     final s = AppStrings.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final picked = await FilePicker.pickFiles(
-      type: FileType.any,
-      withData: true,
-    );
-    final path = picked?.files.single.path;
-    if (path == null) return;
+    final files = await FilePicker.pickFiles(type: FileType.any);
+    if (files.isEmpty) return;
+    final picked = files.single;
     if (!mounted) return;
 
     final confirmed = await showDialog<bool>(
@@ -215,7 +215,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     try {
       final ok = await widget.backup.importJson(
-        await File(path).readAsString(),
+        utf8.decode(await picked.readAsBytes()),
       );
       if (!mounted) return;
       if (!ok) {

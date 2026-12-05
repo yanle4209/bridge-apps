@@ -51,10 +51,12 @@ class _MonthlyReportScreenState extends State<MonthlyReportScreen> {
         '${_month.year}-${_month.month.toString().padLeft(2, '0')}.csv',
       );
       await file.writeAsString(csv, flush: true);
-      await Share.shareXFiles(
-        [XFile(file.path)],
-        subject: s.exportCsv,
-        fileNameOverrides: [file.path.split('/').last],
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path)],
+          subject: s.exportCsv,
+          fileNameOverrides: [file.path.split('/').last],
+        ),
       );
       if (!mounted) return;
       messenger.showSnackBar(SnackBar(content: Text(s.exportCsvDone)));
