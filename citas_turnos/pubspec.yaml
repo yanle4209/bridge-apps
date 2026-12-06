@@ -1,0 +1,52 @@
+name: citas_turnos
+description: "Citas y turnos — agenda de citas con recordatorios, sin conexión."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.12.0
+  shared_preferences: ^2.3.0
+  path_provider: ^2.1.0
+  share_plus: ^13.3.1
+  pdf: ^3.11.0
+  printing: ^5.13.0
+  intl: ^0.20.2
+  cupertino_icons: ^1.0.8
+  crypto: ^3.0.8
+  url_launcher: ^6.3.3
+  image_picker: ^1.2.4
+  file_picker: ^13.4.1
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fonts/
+  # Roboto con los pesos del sistema de diseño (300 thin / 400 / 500 / 700).
+  # El sistema del emulador solo trae Roboto-Regular, así que sin empaquetar
+  # Light el peso 300 caería a Regular y perdería la firma tipográfica.
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Roboto-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700

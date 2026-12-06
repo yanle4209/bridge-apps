@@ -10,6 +10,7 @@ import '../../models/invoice.dart';
 import '../format/contact.dart';
 import '../format/money.dart';
 import '../storage/config_store.dart';
+import '../theme/app_palette.dart';
 
 class InvoicePdf {
   /// La factura trae datos de emisor si alguno de los tres campos tiene
@@ -112,7 +113,7 @@ class InvoicePdf {
                     style: pw.TextStyle(
                       fontSize: 13,
                       fontWeight: pw.FontWeight.bold,
-                      color: PdfColor.fromHex('#B3261E'),
+                      color: PdfColor.fromInt(AppPalette.error.toARGB32()),
                     ),
                   ),
                 ),
@@ -126,11 +127,11 @@ class InvoicePdf {
               pw.TableHelper.fromTextArray(
                 headerStyle: pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
-                  color: PdfColor.fromHex('#0D253D'),
+                  color: PdfColor.fromInt(AppPalette.ink.toARGB32()),
                 ),
                 headerDecoration: pw.BoxDecoration(
-                  // Hairline del sistema de diseño (DESIGN.md).
-                  color: PdfColor.fromHex('#E3E8EE'),
+                  // Filete cálido de la paleta BuscandoAndo.
+                  color: PdfColor.fromInt(AppPalette.hairline.toARGB32()),
                 ),
                 cellAlignment: pw.Alignment.centerRight,
                 cellAlignments: {0: pw.Alignment.centerLeft},
@@ -171,19 +172,20 @@ class InvoicePdf {
                       ),
                     pw.SizedBox(height: 4),
                     if (template == PdfTemplate.modern)
-                      // Destacado en banda: el total es lo que se lee.
+                      // Destacado en banda amarilla: el total es lo que se
+                      // lee (tinta oscura sobre el amarillo de marca).
                       pw.Container(
                         padding: const pw.EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 6,
                         ),
-                        color: PdfColor.fromHex('#0D253D'),
+                        color: PdfColor.fromInt(AppPalette.primary.toARGB32()),
                         child: pw.Text(
                           '${strings.total}: ${money.format(invoice.total)}',
                           style: pw.TextStyle(
                             fontSize: 14,
                             fontWeight: pw.FontWeight.bold,
-                            color: PdfColors.white,
+                            color: PdfColor.fromInt(AppPalette.ink.toARGB32()),
                           ),
                         ),
                       )
@@ -349,7 +351,8 @@ class InvoicePdf {
   ) {
     return pw.Container(
       padding: const pw.EdgeInsets.all(16),
-      color: PdfColor.fromHex('#0D253D'),
+      // Banda de pie en marrón de marca con texto blanco (10,3:1).
+      color: PdfColor.fromInt(AppPalette.primaryDeep.toARGB32()),
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         crossAxisAlignment: pw.CrossAxisAlignment.start,

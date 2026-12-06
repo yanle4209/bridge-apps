@@ -2,36 +2,39 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_palette.dart';
 
-/// Temas claro y oscuro de Factura Rápida, construidos sobre el sistema de
-/// diseño de Stripe (`DESIGN.md` en
-/// `awesome-design-md-main/design-md/stripe/`).
+/// Temas claro y oscuro de Factura Rápida, sobre la paleta BuscandoAndo
+/// (`PALETA_COLORES.txt`), con la geometría del sistema Stripe
+/// (`DESIGN.md` en `awesome-design-md-main/design-md/stripe/`).
 ///
 /// Principios aplicados:
-///  * CTA único en índigo `#533afd` con geometría pill (9999px) y presión
-///    a `#2e2b8c` (`primary-press`).
-///  * Superficies canvas con bordes hairline `#e3e8ee`; inputs con radio
-///    6px y hairline-input `#a8c3de`; foco en índigo.
+///  * CTA relleno en amarillo `#FBBF24` con tinta `#1F1A1A` encima y
+///    geometría pill (9999px); presión al amarillo oscuro `#D99A0B`.
+///  * El rol `primary` del scheme se resuelve en dorado `#8F6C14`
+///    (4,9:1) en claro y en amarillo `#E9AE12` (9,6:1) en oscuro, para
+///    que texto, iconos, contorno, foco y radio sean siempre legibles:
+///    el amarillo `#FBBF24` no llega a 3:1 sobre blanco.
+///  * Superficies blancas con filete `#C7C6B0`; inputs con radio 6px,
+///    filete `#8F8D80` (3,3:1) y foco en dorado.
 ///  * Tipografía peso 300 con tracking negativo en display y títulos;
 ///    botones en peso 400; `tnum` en celdas de dinero (inputs y `_Totals`).
-///  * Sombras: nivel 1 `rgba(0,55,112,0.08) 0 1px 3px` en tarjetas; la
-///    pista oscura usa la escalera navy derivada en [AppPalette].
+///  * Sombras: nivel 1 `rgba(31,26,26,0.05) 0 1px 2px` en tarjetas; la
+///    pista oscura usa la escalera neutra documentada en [AppPalette].
 ///
 /// Contraste verificado (WCAG 2.1):
-///  * texto normal ≥ 4,5:1 — ink/canvas-soft ~15; blanco/índigo 6,1;
-///    ink-mute/blanco 4,75; error/blanco 6,0; subdued/navy 8,5;
-///    error-on-dark/navy 5,8.
-///  * foco y controles ≥ 3:1 — índigo/blanco 6,1; hairline-input oscuro
-///    3,9 sobre brand-dark-900. El hairline claro es un filete decorativo
-///    de tarjeta, no el límite de un control esencial.
+///  * texto normal ≥ 4,5:1 — ink/canvas-soft ~17; tinta sobre amarillo
+///    10,3; dorado/blanco 4,9; ink-mute/blanco 6,1; error/blanco 4,8;
+///    dark-ink/dark-canvas 15,4; dark-ink-mute/dark-surface 7,2.
+///  * foco y controles ≥ 3:1 — dorado/blanco 4,9; filete de control
+///    claro 3,3 y oscuro 3,4. El filete de tarjeta es decorativo.
 class AppTheme {
   AppTheme._();
 
-  /// Tema claro: scaffold en canvas-soft `#f6f9fc`, tarjetas y inputs en
-  /// blanco con filete, CTA índigo pill.
+  /// Tema claro: scaffold en canvas-soft `#FBFBFA`, tarjetas y inputs en
+  /// blanco con filete, CTA amarillo pill.
   static ThemeData light() => _theme(_lightScheme());
 
-  /// Tema oscuro: shell navy (ink `#0d253d`), tarjetas brand-dark-900 y
-  /// primario índigo suave para legibilidad sobre oscuro.
+  /// Tema oscuro: shell `#0F0F0F`, tarjetas `#171717` y acento amarillo
+  /// `#E9AE12` con tinta encima.
   static ThemeData dark() => _theme(_darkScheme());
 
   static ThemeData _theme(ColorScheme scheme) {
@@ -62,7 +65,8 @@ class AppTheme {
       ),
       inputDecorationTheme: _inputDecoration(
         // En oscuro el input se hunde (más oscuro que la tarjeta); en claro
-        // es blanco sobre canvas-soft.
+        // es blanco sobre canvas-soft. El foco usa scheme.primary (dorado
+        // en claro, amarillo en oscuro): siempre ≥4,9:1 sobre su fondo.
         fill: isDark ? scheme.surface : scheme.surfaceContainerHighest,
         border: scheme.outline,
         focus: scheme.primary,
@@ -71,21 +75,23 @@ class AppTheme {
       cardTheme: _cardTheme(
         color: scheme.surfaceContainerHigh,
         border: scheme.outlineVariant,
-        // Nivel 1 solo sobre claro: en navy la sombra no se percibe.
+        // Nivel 1 solo sobre claro: en la pista oscura la sombra no se
+        // percibe.
         elevation: isDark ? 0 : 1,
         shadowColor: isDark ? null : AppPalette.shadowLevel1,
       ),
-      dividerTheme: DividerThemeData(color: scheme.outlineVariant),
+      dividerTheme: DividerThemeData(color: AppPalette.hairline),
       filledButtonTheme: FilledButtonThemeData(
         style: _pill(
-          background: scheme.primary,
-          foreground: scheme.onPrimary,
-          // primary-press en claro; en oscuro el CTA (soft) se oscurece al
-          // índigo base.
-          pressed: isDark ? AppPalette.primary : AppPalette.primaryPress,
+          // Relleno amarillo con tinta encima (la paleta exige tinta
+          // oscura sobre amarillo); funciona igual en ambos temas.
+          background: AppPalette.primary,
+          foreground: AppPalette.ink,
+          pressed: AppPalette.primaryPress,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
+        // scheme.primary: dorado legible en claro, ámbar en oscuro.
         style: _pill(foreground: scheme.primary, side: scheme.primary),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -101,6 +107,7 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: scheme.inverseSurface,
         contentTextStyle: TextStyle(color: scheme.onInverseSurface),
+        // Ámbar pálido: legible sobre marrón (claro) y sobre #222.
         actionTextColor: AppPalette.primarySubdued,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -115,20 +122,23 @@ class AppTheme {
       seedColor: AppPalette.primary,
       brightness: Brightness.light,
     ).copyWith(
-      primary: AppPalette.primary,
-      onPrimary: AppPalette.onPrimary,
+      // En claro el amarillo no sirve como texto o contorno (1,7:1 sobre
+      // blanco): el rol primary se resuelve en dorado legible (4,9:1) y
+      // el relleno amarillo vive explícito en el CTA (AppPalette.primary).
+      primary: AppPalette.goldInk,
+      onPrimary: AppPalette.canvas,
       primaryContainer: AppPalette.primarySubdued,
-      onPrimaryContainer: AppPalette.primaryPress,
+      onPrimaryContainer: AppPalette.primaryDeep,
       secondary: AppPalette.primaryDeep,
-      onSecondary: AppPalette.onPrimary,
+      onSecondary: AppPalette.canvas,
       secondaryContainer: AppPalette.primarySubdued,
-      onSecondaryContainer: AppPalette.primaryPress,
-      tertiary: AppPalette.lemon,
-      onTertiary: AppPalette.onPrimary,
+      onSecondaryContainer: AppPalette.primaryDeep,
+      tertiary: AppPalette.primaryPress,
+      onTertiary: AppPalette.ink,
       tertiaryContainer: AppPalette.canvasCream,
       onTertiaryContainer: AppPalette.ink,
       error: AppPalette.error,
-      onError: AppPalette.onPrimary,
+      onError: AppPalette.canvas,
       surface: AppPalette.canvasSoft,
       onSurface: AppPalette.ink,
       surfaceDim: AppPalette.hairline,
@@ -140,8 +150,8 @@ class AppTheme {
       surfaceContainerHighest: AppPalette.canvas,
       onSurfaceVariant: AppPalette.inkSecondary,
       outline: AppPalette.hairlineInput,
-      outlineVariant: AppPalette.hairline,
-      inverseSurface: AppPalette.brandDark900,
+      outlineVariant: AppPalette.hairlineStrong,
+      inverseSurface: AppPalette.primaryDeep,
       onInverseSurface: AppPalette.canvas,
       inversePrimary: AppPalette.primarySubdued,
     );
@@ -149,42 +159,42 @@ class AppTheme {
 
   static ColorScheme _darkScheme() {
     return ColorScheme.fromSeed(
-      seedColor: AppPalette.primary,
+      seedColor: AppPalette.primarySoft,
       brightness: Brightness.dark,
     ).copyWith(
-      // Sobre navy el índigo suave mantiene ≥3:1 como texto y contorno;
-      // el base #533afd solo llegaría a 2,5:1.
+      // Sobre la escalera oscura el amarillo #E9AE12 mantiene 9,6:1 como
+      // texto y contorno, y el CTA (relleno #FBBF24) lleva tinta encima.
       primary: AppPalette.primarySoft,
-      onPrimary: AppPalette.onPrimary,
+      onPrimary: AppPalette.ink,
       primaryContainer: AppPalette.primaryDeep,
-      onPrimaryContainer: AppPalette.onPrimary,
-      secondary: AppPalette.primarySubdued,
-      onSecondary: AppPalette.primaryPress,
+      onPrimaryContainer: AppPalette.canvas,
+      secondary: AppPalette.primarySoft,
+      onSecondary: AppPalette.ink,
       secondaryContainer: AppPalette.primaryDeep,
-      onSecondaryContainer: AppPalette.onPrimary,
-      tertiary: AppPalette.canvasCream,
+      onSecondaryContainer: AppPalette.canvas,
+      tertiary: AppPalette.primarySoft,
       onTertiary: AppPalette.ink,
-      tertiaryContainer: AppPalette.brandDark900,
-      onTertiaryContainer: AppPalette.canvasCream,
+      tertiaryContainer: AppPalette.darkSurfaceHigh,
+      onTertiaryContainer: AppPalette.darkInk,
       error: AppPalette.errorOnDark,
       onError: AppPalette.ink,
       errorContainer: AppPalette.errorContainerDark,
       onErrorContainer: AppPalette.errorOnDark,
-      surface: AppPalette.ink,
-      onSurface: AppPalette.canvas,
-      surfaceDim: AppPalette.ink,
-      surfaceBright: AppPalette.navyElevated,
-      surfaceContainerLowest: AppPalette.ink,
-      surfaceContainerLow: AppPalette.ink,
-      surfaceContainer: AppPalette.brandDark900,
-      surfaceContainerHigh: AppPalette.brandDark900,
-      surfaceContainerHighest: AppPalette.navyElevated,
-      onSurfaceVariant: AppPalette.primarySubdued,
+      surface: AppPalette.darkCanvas,
+      onSurface: AppPalette.darkInk,
+      surfaceDim: AppPalette.darkCanvas,
+      surfaceBright: AppPalette.darkSurfaceHigh,
+      surfaceContainerLowest: AppPalette.darkCanvas,
+      surfaceContainerLow: AppPalette.darkCanvas,
+      surfaceContainer: AppPalette.darkSurface,
+      surfaceContainerHigh: AppPalette.darkSurface,
+      surfaceContainerHighest: AppPalette.darkSurfaceHigh,
+      onSurfaceVariant: AppPalette.darkInkMute,
       outline: AppPalette.hairlineInputDark,
       outlineVariant: AppPalette.hairlineDark,
-      inverseSurface: AppPalette.navyElevated,
-      onInverseSurface: AppPalette.canvas,
-      inversePrimary: AppPalette.primaryDeep,
+      inverseSurface: AppPalette.darkSurfaceHigh,
+      onInverseSurface: AppPalette.darkInk,
+      inversePrimary: AppPalette.primarySoft,
     );
   }
 
@@ -318,8 +328,9 @@ class AppTheme {
     );
   }
 
-  /// Input: radio 6px, 1px hairline-input, foco índigo y `tnum` en todo
-  /// texto de campo (celdas numéricas del documento).
+  /// Input: radio 6px, 1px filete de control, foco en el primario del
+  /// scheme y `tnum` en todo texto de campo (celdas numéricas del
+  /// documento).
   static InputDecorationTheme _inputDecoration({
     required Color fill,
     required Color border,

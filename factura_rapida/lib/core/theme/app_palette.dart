@@ -1,115 +1,125 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Paleta del sistema de diseño de Factura Rápida.
+/// Paleta BuscandoAndo — identidad de marca de Factura Rápida (y de todas
+/// las apps del workspace). Tokens tomados de `PALETA_COLORES.txt`:
 ///
-/// Tokens extraídos de `DESIGN.md` (Stripe) en
-/// `awesome-design-md-main/design-md/stripe/`: índigo para CTA, tinta navy
-/// para texto, superficies canvas y bordes hairline. Ruby, magenta, limón y
-/// crema son paradas documentadas del gradient mesh (no se usan como
-/// colores de botón).
+///  * Marca: amarillo `#FBBF24` en rellenos (CTA, sello Pro) con tinta
+///    `#1F1A1A` encima; dorados `#A67E18`/`#8F6C14` para acentos y texto
+///    dorado legible; marrón `#513E0C` como superficie oscura de marca.
+///  * Neutros: tinta `#1F1A1A`, canvas blanco literal `#FFFFFF`, filetes
+///    cálidos `#E2E1C9`/`#C7C6B0` y estados `#15803D`/`#DC2626`/`#C2410C`.
+///  * Modo oscuro: escalera `#0F0F0F`/`#171717`/`#222222`, texto
+///    `#E8E7D5`/`#A6A598` y amarillo `#E9AE12` como acento.
 ///
-/// Los valores marcados como *derivados* no aparecen en el documento: el
-/// DESIGN.md solo documenta la pista oscura del dashboard, así que la
-/// escalera navy completa, el error legible sobre cada fondo y las hairlines
-/// sobre oscuro se han calculado mezclando los tokens documentados y
-/// verificando contraste WCAG 2.1.
+/// Nota sobre el amarillo: `#FBBF24` no llega a 3:1 sobre blanco, así que
+/// el rol `primary` del `ColorScheme` se resuelve en dorado legible
+/// (`goldInk`, 4,9:1) para texto, iconos, contorno y foco; el relleno
+/// amarillo se aplica explícito en el CTA. Contrastes verificados WCAG 2.1.
 abstract final class AppPalette {
-  // ── 1. Marca — índigo ────────────────────────────────────────────────
-  /// Indigo — CTA relleno, énfasis de link, ancla del gradiente.
-  static const primary = Color(0xFF533AFD);
+  // ── 1. Marca ─────────────────────────────────────────────────────────
+  /// Amarillo BuscandoAndo — CTA relleno, sello de marca y acentos
+  /// (10,3:1 con tinta `#1F1A1A`).
+  static const primary = Color(0xFFFBBF24);
 
-  /// Indigo Deep — medios del gradiente y alternativa cálida de presión.
-  static const primaryDeep = Color(0xFF4434D4);
+  /// Amarillo oscuro — presión del CTA y acento terciario (7:1 con tinta).
+  static const primaryPress = Color(0xFFD99A0B);
 
-  /// Indigo Press — estado presionado del CTA.
-  static const primaryPress = Color(0xFF2E2B8C);
+  /// Marrón — tinta sobre amarillo suave y superficie oscura de marca
+  /// (snackbar, banda de pie del PDF): 10,3:1 sobre blanco, 9,2:1 sobre
+  /// `primarySubdued`.
+  static const primaryDeep = Color(0xFF513E0C);
 
-  /// Indigo Soft — acentos de producto y texto primario sobre oscuro.
-  static const primarySoft = Color(0xFF665EFD);
+  /// Amarillo modo oscuro — acento, texto y contorno sobre fondo oscuro
+  /// (9,6:1 sobre `darkCanvas`).
+  static const primarySoft = Color(0xFFE9AE12);
 
-  /// Indigo Subdued — relleno suave de tags y hover.
-  static const primarySubdued = Color(0xFFB9B9F9);
+  /// Amarillo suave (20% sobre blanco, derivado) — relleno de tags y
+  /// contenedores primarios.
+  static const primarySubdued = Color(0xFFFEF2D3);
 
-  /// Brand Dark 900 — cromo de superficies oscuras (tarjetas, chrome).
-  static const brandDark900 = Color(0xFF1C1E54);
+  /// Dorado texto — rol `primary` en tema claro: enlaces, iconos y texto
+  /// dorado legible (4,9:1 sobre blanco).
+  static const goldInk = Color(0xFF8F6C14);
+
+  /// Dorado títulos — acentos y parada cálida del gradiente (3,7:1 sobre
+  /// blanco; solo texto grande o gráfico).
+  static const brandGold = Color(0xFFA67E18);
 
   // ── 2. Tinta ─────────────────────────────────────────────────────────
-  /// Ink — texto por defecto; navy profundo, nunca negro puro.
-  static const ink = Color(0xFF0D253D);
+  /// Tinta principal — texto normal y texto sobre amarillo (TextOnYellow);
+  /// nunca negro puro.
+  static const ink = Color(0xFF1F1A1A);
 
-  /// Ink Secondary — texto secundario sobre claro.
-  static const inkSecondary = Color(0xFF273951);
+  /// Texto suave — texto secundario (7,3:1 sobre blanco).
+  static const inkSecondary = Color(0xFF5B564D);
 
-  /// Ink Mute — texto de ayuda, pies de tabla, captions.
-  static const inkMute = Color(0xFF64748D);
-
-  /// Ink Mute 2 — equivalente casi idéntico, usado en navegación.
-  static const inkMute2 = Color(0xFF61718A);
-
-  /// On Primary — texto sobre indigo o navy oscuro.
-  static const onPrimary = Color(0xFFFFFFFF);
+  /// Metadatos — texto apagado, captions y pies de tabla (6,1:1 sobre
+  /// blanco).
+  static const inkMute = Color(0xFF66615A);
 
   // ── 3. Superficies ───────────────────────────────────────────────────
-  /// Canvas — fondo de página por defecto (blanco literal).
+  /// Blanco literal — fondo, tarjetas y inputs (regla 1 de la paleta).
   static const canvas = Color(0xFFFFFFFF);
 
-  /// Canvas Soft — off-white frío; fondo del scaffold en tema claro.
-  static const canvasSoft = Color(0xFFf6f9fc);
+  /// Off-white cálido — scaffold del tema claro.
+  static const canvasSoft = Color(0xFFFBFBFA);
 
-  /// Canvas Cream — crema cálido; interludio del gradiente.
-  static const canvasCream = Color(0xFFf5e9d4);
+  /// Crema (amarillo al 15%, derivado) — interludio del gradiente y
+  /// contenedor terciario.
+  static const canvasCream = Color(0xFFFEF5DE);
 
-  /// Hairline — bordes de 1px en tarjetas y tablas.
-  static const hairline = Color(0xFFe3e8ee);
+  /// Filete — divisores y separadores finos (decorativo).
+  static const hairline = Color(0xFFE2E1C9);
 
-  /// Hairline Input — hairline más frío para campos de formulario.
-  static const hairlineInput = Color(0xFFa8c3de);
+  /// Filete fuerte — bordes de tarjetas, diálogos y chip sin seleccionar.
+  static const hairlineStrong = Color(0xFFC7C6B0);
 
-  // ── 4. Paradas del gradient mesh ─────────────────────────────────────
-  /// Ruby — parada rosa del mesh y highlight; nunca color de botón.
-  static const ruby = Color(0xFFea2261);
+  /// Filete de control — borde de input sin foco (3,3:1 sobre blanco).
+  static const hairlineInput = Color(0xFF8F8D80);
 
-  /// Magenta — parada rosa más brillante del mesh.
-  static const magenta = Color(0xFFf96bee);
+  // ── 4. Estados semánticos ────────────────────────────────────────────
+  /// Error — rojo legible sobre blanco (4,8:1); nota de crédito en el PDF.
+  static const error = Color(0xFFDC2626);
 
-  /// Lemon — parada cálida tipo sherbet del mesh.
-  static const lemon = Color(0xFF9b6829);
+  /// Error sobre oscuro — derivado de error aclarado (6,9:1 sobre
+  /// `darkCanvas`).
+  static const errorOnDark = Color(0xFFF87171);
 
-  // ── 5. Estados semánticos ────────────────────────────────────────────
-  /// Error — derivado de ruby oscurecido: 6,0:1 sobre blanco.
-  static const error = Color(0xFFc0184f);
+  /// Error container oscuro — error al 18% sobre `darkCanvas` (derivado).
+  static const errorContainerDark = Color(0xFF341313);
 
-  /// Error sobre oscuro — derivado de ruby aclarado: 5,8:1 sobre ink.
-  static const errorOnDark = Color(0xFFFF6B93);
-
-  /// Error container oscuro — ruby al 18% sobre ink (derivado).
-  static const errorContainerDark = Color(0xFF352443);
-
-  /// Éxito — verde legible sobre blanco (token previo, sin cambio).
+  /// Éxito — verde legible sobre blanco (4,9:1).
   static const statusOpen = Color(0xFF15803D);
 
-  /// Advertencia — naranja legible sobre blanco (token previo, sin cambio).
+  /// Por horario — naranja legible sobre blanco (4,8:1).
   static const statusBySchedule = Color(0xFFC2410C);
 
-  // ── 6. Escalera navy del tema oscuro (derivada) ──────────────────────
-  /// Sombra — `rgba(0,55,112,…)` de los niveles 1 y 2 de elevación.
-  static const shadowBlue = Color(0xFF003770);
+  // ── 5. Escalera del tema oscuro ──────────────────────────────────────
+  /// Fondo — scaffold del tema oscuro.
+  static const darkCanvas = Color(0xFF0F0F0F);
 
-  /// Hairline sobre oscuro — hairline blanca al 12%.
-  static const hairlineDark = Color(0x1FFFFFFF);
+  /// Superficie — tarjetas y chrome del tema oscuro.
+  static const darkSurface = Color(0xFF171717);
 
-  /// Hairline de inputs sobre oscuro — derivado de hairlineInput
-  /// oscurecido: 3,9:1 sobre brandDark900.
-  static const hairlineInputDark = Color(0xFF7C8CA8);
+  /// Superficie elevada — diálogos, snackbar y superficies flotantes.
+  static const darkSurfaceHigh = Color(0xFF222222);
 
-  /// Navy elevado — brandDark900 aclarado 8% (derivado): diálogos y
-  /// superficies flotantes del tema oscuro.
-  static const navyElevated = Color(0xFF2E3062);
+  /// Texto principal sobre oscuro (15,4:1 sobre `darkCanvas`).
+  static const darkInk = Color(0xFFE8E7D5);
 
-  // ── 7. Elevación (DESIGN.md → sombras Flutter) ──────────────────────
-  /// Nivel 1 — `rgba(0,55,112,0.08) 0 1px 3px` (elevación de tarjeta).
-  static const shadowLevel1 = Color(0x14003770);
+  /// Texto secundario sobre oscuro (7,2:1 sobre `darkSurface`).
+  static const darkInkMute = Color(0xFFA6A598);
 
-  /// Nivel 2 — `rgba(0,55,112,0.04) 0 2px 6px` (base del panel flotante).
-  static const shadowLevel2 = Color(0x0A003770);
+  /// Filete sobre oscuro — divisor decorativo (derivado).
+  static const hairlineDark = Color(0xFF2E2D2B);
+
+  /// Filete de control sobre oscuro (3,4:1 sobre `darkCanvas`).
+  static const hairlineInputDark = Color(0xFF6A685F);
+
+  // ── 6. Elevación (paleta → sombras Flutter) ──────────────────────────
+  /// Nivel 1 — `rgba(31,26,26,0.05) 0 1px 2px` (elevación de tarjeta).
+  static const shadowLevel1 = Color(0x0D1F1A1A);
+
+  /// Nivel 2 — `rgba(31,26,26,0.06) 0 10px 26px` (panel flotante).
+  static const shadowLevel2 = Color(0x0F1F1A1A);
 }

@@ -25,5 +25,8 @@ android/app/release/
 *.iml
 .vscode/
 
+# Distribución (APKs exportadas)
+dist/
+
 # Sistema
 .DS_Store
