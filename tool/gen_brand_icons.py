@@ -5,6 +5,11 @@ Marca unificada del workspace:
   * factura_rapida  → XpressInvoice → glifo "XI"
   * citas_turnos    → XpressBook    → glifo "XB"
 
+Ambos glifos se renderizan con el MISMO tamaño de fuente para que la
+altura de letra sea idéntica en los dos iconos (el más ancho, "XB",
+marca el límite del lienzo; "XI" queda más estrecho pero igual de
+alto).
+
 Salidas:
   * <app>/assets/brand_glyph.png — glifo marrón #513E0C sobre transparente,
     ajustado al bbox de la tinta (splash, paywall y PDFs lo usan como logo).
@@ -26,6 +31,9 @@ APPS = {
     "citas_turnos": "XB",  # XpressBook
 }
 
+CANVAS = 1024
+MARGIN = 0.08  # margen del glifo dentro del lienzo del asset
+
 LEGACY = {  # density -> px (ic_launcher.png, fondo a sangre)
     "mdpi": 48,
     "hdpi": 72,
@@ -42,67 +50,86 @@ FG = {  # density -> px (ic_launcher_foreground.png, lienzo 108dp)
 }
 
 
-def glyph_tight(text: str, margin: float = 0.08) -> Image.Image:
-    """Glifo en lienzo cuadrado: la tinta ocupa 1-2*margin, centrada."""
+def _common_font(texts: list[str]) -> ImageFont.FreeTypeFont:
+    """Fuente a un tamaño común: el glifo más ancho marca el límite."""
     probe = ImageFont.truetype(FONT, 1000)
-    bbox = probe.getbbox(text)
-    ink_w, ink_h = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    inner = int(CANVAS * (1 - 2 * MARGIN))
+    worst = max(
+        (lambda b: max(b[2] - b[0], b[3] - b[1]))(probe.getbbox(t))
+        for t in texts
+    )
+    return ImageFont.truetype(FONT, max(8, int(1000 * inner / worst)))
 
-    canvas = 1024
-    inner = int(canvas * (1 - 2 * margin))
-    scale = inner / max(ink_w, ink_h)
-    font = ImageFont.truetype(FONT, max(8, int(1000 * scale)))
-    bbox = font.getbbox(text)
-    ink_w, ink_h = bbox[2] - bbox[0], bbox[3] - bbox[1]
 
-    img = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
+def _glyph(text: str, font: ImageFont.FreeTypeFont) -> Image.Image:
+    """Glifo centrado en lienzo transparente (asset de marca)."""
+    img = Image.new("RGBA", (CANVAS, CANVAS), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    x = canvas / 2 - (bbox[0] + bbox[2]) / 2
-    y = canvas / 2 - (bbox[1] + bbox[3]) / 2
+    bbox = font.getbbox(text)
+    x = CANVAS / 2 - (bbox[0] + bbox[2]) / 2
+    y = CANVAS / 2 - (bbox[1] + bbox[3]) / 2
     draw.text((x, y), text, font=font, fill=BROWN)
     return img
 
 
-def fit_ink(glyph: Image.Image, box: int, ink_frac: float) -> Image.Image:
-    """Copia del glifo escalada para que su tinta ocupe ink_frac del lienzo."""
-    ink = glyph.crop(glyph.split()[3].getbbox())
-    target = max(1, int(box * ink_frac))
-    scale = target / max(ink.size)
-    resized = ink.resize(
-        (max(1, round(ink.width * scale)), max(1, round(ink.height * scale))),
-        Image.LANCZOS,
-    )
-    canvas = Image.new("RGBA", (box, box), (0, 0, 0, 0))
-    canvas.alpha_composite(
-        resized,
-        ((box - resized.width) // 2, (box - resized.height) // 2),
-    )
-    return canvas
+def _compose(inks: dict[str, Image.Image], box: int, ink_frac: float) -> dict:
+    """Lienzos de [box] px con todos los glifos a la MISMA escala.
+
+    La escala la marca el glifo más ancho: las alturas de letra quedan
+    idénticas entre apps y solo varía el ancho.
+    """
+    ref_w = max(ink.width for ink in inks.values())
+    scale = (box * ink_frac) / ref_w
+    out = {}
+    for text, ink in inks.items():
+        resized = ink.resize(
+            (max(1, round(ink.width * scale)), max(1, round(ink.height * scale))),
+            Image.LANCZOS,
+        )
+        canvas = Image.new("RGBA", (box, box), (0, 0, 0, 0))
+        canvas.alpha_composite(
+            resized,
+            ((box - resized.width) // 2, (box - resized.height) // 2),
+        )
+        out[text] = canvas
+    return out
 
 
 def main() -> None:
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     os.chdir(root)
 
+    texts = list(APPS.values())
+    font = _common_font(texts)
+    glyphs = {t: _glyph(t, font) for t in texts}
+    inks = {t: g.crop(g.split()[3].getbbox()) for t, g in glyphs.items()}
+    print(
+        "alturas de tinta:",
+        {t: ink.size for t, ink in inks.items()},
+        "(deben ser iguales)",
+    )
+
+    legacy = _compose(inks, max(LEGACY.values()), 0.60)
+    fg = _compose(inks, max(FG.values()), 0.42)
+
     for app, text in APPS.items():
         print(f"{app}: glifo {text}")
-        glyph = glyph_tight(text)
-
         glyph_path = f"{app}/assets/brand_glyph.png"
-        glyph.save(glyph_path)
+        glyphs[text].save(glyph_path)
         print(f"  {glyph_path}")
 
         base = f"{app}/android/app/src/main/res"
         for density, size in LEGACY.items():
             icon = Image.new("RGBA", (size, size), YELLOW)
-            icon.alpha_composite(fit_ink(glyph, size, 0.60))
+            icon.alpha_composite(
+                legacy[text].resize((size, size), Image.LANCZOS)
+            )
             path = f"{base}/mipmap-{density}/ic_launcher.png"
             icon.save(path)
             print(f"  {path} ({size}px)")
         for density, size in FG.items():
-            fg = fit_ink(glyph, size, 0.42)
             path = f"{base}/mipmap-{density}/ic_launcher_foreground.png"
-            fg.save(path)
+            fg[text].resize((size, size), Image.LANCZOS).save(path)
             print(f"  {path} ({size}px)")
 
 
