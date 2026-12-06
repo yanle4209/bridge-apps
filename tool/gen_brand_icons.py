@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Genera el glifo de marca (iniciales) y los iconos de lanzamiento.
 
+Glifo de marca en Playfair Display Bold (serif elegante, la cara de
+display de la identidad; la UI sigue con su tipografía habitual).
+
 Marca unificada del workspace:
   * factura_rapida  → XpressInvoice → glifo "XI"
   * citas_turnos    → XpressBook    → glifo "XB"
@@ -22,7 +25,22 @@ import os
 
 from PIL import Image, ImageDraw, ImageFont
 
-FONT = "/usr/share/fonts/aajohan-comfortaa-fonts/Comfortaa-Bold.otf"
+# Glifo del logo: Playfair Display Bold (serif elegante elegida para la
+# marca). La fuente vive en el repo para que el generador sea reproducible.
+FONT = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "fonts", "PlayfairDisplay.ttf"
+)
+FONT_WGHT = 700  # Bold: el peso alto aguanta en el icono pequeño
+
+
+def _font(size: int) -> ImageFont.FreeTypeFont:
+    """Playfair Display en el peso de marca (700)."""
+    font = ImageFont.truetype(FONT, size)
+    try:
+        font.set_variation_by_axes([FONT_WGHT])
+    except Exception:
+        pass
+    return font
 YELLOW = (0xFB, 0xBF, 0x24, 255)  # #FBBF24
 BROWN = (0x51, 0x3E, 0x0C, 255)  # #513E0C
 
@@ -52,13 +70,13 @@ FG = {  # density -> px (ic_launcher_foreground.png, lienzo 108dp)
 
 def _common_font(texts: list[str]) -> ImageFont.FreeTypeFont:
     """Fuente a un tamaño común: el glifo más ancho marca el límite."""
-    probe = ImageFont.truetype(FONT, 1000)
+    probe = _font(1000)
     inner = int(CANVAS * (1 - 2 * MARGIN))
     worst = max(
         (lambda b: max(b[2] - b[0], b[3] - b[1]))(probe.getbbox(t))
         for t in texts
     )
-    return ImageFont.truetype(FONT, max(8, int(1000 * inner / worst)))
+    return _font(max(8, int(1000 * inner / worst)))
 
 
 def _glyph(text: str, font: ImageFont.FreeTypeFont) -> Image.Image:
