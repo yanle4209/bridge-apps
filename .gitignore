@@ -30,3 +30,8 @@ dist/
 
 # Sistema
 .DS_Store
+
+# Archivos ajenos al proyecto (nunca se commitean)
+awesome-design-md-main/
+background-removed.png
+*.apk
