@@ -2,7 +2,7 @@
     <!-- Avisos de recordatorio de citas: obligatorio en Android 13+. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="Citas y turnos"
+        android:label="XpressBook"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

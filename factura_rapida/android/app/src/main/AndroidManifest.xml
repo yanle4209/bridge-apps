@@ -3,7 +3,7 @@
          Android 13+ para mostrar notificaciones. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="Factura Rápida"
+        android:label="XpressInvoice"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

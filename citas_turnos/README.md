@@ -1,6 +1,6 @@
-# citas_turnos
+# XpressBook
 
-Citas y turnos — app Android offline-first generada desde `app_template`.
+XpressBook — app Android offline-first generada desde `app_template`.
 
 ## Desarrollo
 
@@ -13,7 +13,7 @@ Citas y turnos — app Android offline-first generada desde `app_template`.
 
 - Paquete Dart: `citas_turnos`
 - Application ID: `com.yanle.citas_turnos`
-- Nombre visible: Citas y turnos
+- Nombre visible: XpressBook
 - Color semilla: `0xFF0D9488`
 
 ## Estructura

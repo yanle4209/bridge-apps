@@ -63,6 +63,11 @@ class InvoicePdf {
     final bold = pw.Font.ttf(
       await rootBundle.load('assets/fonts/Roboto-Bold.ttf'),
     );
+    // Glifo de marca (XI): encabeza el documento cuando el negocio
+    // no ha subido su propio logo.
+    final brand = (await rootBundle.load(
+      'assets/brand_glyph.png',
+    )).buffer.asUint8List();
     final theme = pw.ThemeData.withFont(base: regular, bold: bold);
     final isEs = strings.isEs;
     final money = Money(invoice.currency, isEs: isEs);
@@ -88,10 +93,18 @@ class InvoicePdf {
             children: [
               // La moderna abre con una banda de color con el total.
               if (template == PdfTemplate.modern) ...[
-                _modernHeader(invoice, strings, money, number, date, logo),
+                _modernHeader(
+                  invoice,
+                  strings,
+                  money,
+                  number,
+                  date,
+                  logo,
+                  brand,
+                ),
                 pw.SizedBox(height: 16),
               ] else ...[
-                _classicHeader(invoice, strings, logo, number, date),
+                _classicHeader(invoice, strings, logo, number, date, brand),
                 pw.SizedBox(height: 8),
                 pw.Divider(),
                 pw.SizedBox(height: 8),
@@ -256,16 +269,32 @@ class InvoicePdf {
     Uint8List? logo,
     String? number,
     String date,
+    Uint8List brand,
   ) {
     return pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Expanded(
-          child: logo != null
-              // El logo propio encabeza el documento; debajo
-              // siguen los datos del emisor de siempre.
-              ? pw.Column(
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              // Sin logo propio, el glifo de marca (XI) encabeza el
+              // documento.
+              if (logo == null)
+                pw.Padding(
+                  padding: const pw.EdgeInsets.only(bottom: 6),
+                  child: pw.Image(
+                    pw.MemoryImage(brand),
+                    height: 40,
+                    fit: pw.BoxFit.contain,
+                    alignment: pw.Alignment.centerLeft,
+                  ),
+                ),
+              if (logo != null)
+                // El logo propio encabeza el documento; debajo
+                // siguen los datos del emisor de siempre.
+                pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
                     pw.Image(
@@ -291,8 +320,8 @@ class InvoicePdf {
                       _labeled(strings.phone, formatPhone(invoice.issuerPhone)),
                   ],
                 )
-              : _hasIssuer(invoice)
-              ? pw.Column(
+              else if (_hasIssuer(invoice))
+                pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
                     if (invoice.issuerName.isNotEmpty)
@@ -309,13 +338,16 @@ class InvoicePdf {
                       _labeled(strings.phone, formatPhone(invoice.issuerPhone)),
                   ],
                 )
-              : pw.Text(
+              else
+                pw.Text(
                   strings.appTitle,
                   style: pw.TextStyle(
                     fontSize: 22,
                     fontWeight: pw.FontWeight.bold,
                   ),
                 ),
+            ],
+          ),
         ),
         // Folio correlativo (Pro) sobre la fecha.
         pw.Column(
@@ -348,6 +380,7 @@ class InvoicePdf {
     String? number,
     String date,
     Uint8List? logo,
+    Uint8List brand,
   ) {
     return pw.Container(
       padding: const pw.EdgeInsets.all(16),
@@ -369,6 +402,24 @@ class InvoicePdf {
                       height: 32,
                       fit: pw.BoxFit.contain,
                       alignment: pw.Alignment.centerLeft,
+                    ),
+                  )
+                else
+                  // Sin logo propio: el glifo XI sobre un sello amarillo,
+                  // visible sobre la banda marrón.
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.only(bottom: 6),
+                    child: pw.Container(
+                      color: PdfColor.fromInt(AppPalette.primary.toARGB32()),
+                      padding: const pw.EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 4,
+                      ),
+                      child: pw.Image(
+                        pw.MemoryImage(brand),
+                        height: 22,
+                        fit: pw.BoxFit.contain,
+                      ),
                     ),
                   ),
                 pw.Text(

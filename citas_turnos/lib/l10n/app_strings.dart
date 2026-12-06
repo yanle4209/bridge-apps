@@ -16,7 +16,7 @@ class AppStrings {
   bool get isEs => locale.languageCode == 'es';
 
   // Generales
-  String get appTitle => isEs ? 'Citas y turnos' : 'Appointments';
+  String get appTitle => 'XpressBook';
   String get welcome => isEs ? 'Bienvenido' : 'Welcome';
   String get homeTitle => isEs ? 'Ver agenda' : 'Open calendar';
   String get settings => isEs ? 'Ajustes' : 'Settings';
@@ -226,8 +226,8 @@ class AppStrings {
       isEs ? 'Respaldo listo para compartir' : 'Backup ready to share';
   String get backupImported => isEs ? 'Respaldo restaurado' : 'Backup restored';
   String get backupInvalid => isEs
-      ? 'Ese archivo no es un respaldo de Citas y turnos.'
-      : 'That file is not an Appointments backup.';
+      ? 'Ese archivo no es un respaldo de XpressBook.'
+      : 'That file is not an XpressBook backup.';
   String get backupReplaceQuestion => isEs
       ? 'Se reemplazará todo lo guardado en este dispositivo por el '
             'contenido del respaldo. ¿Continuar?'
@@ -324,7 +324,7 @@ class AppStrings {
 
   // Pro
   String get pro => isEs ? 'Pro' : 'Pro';
-  String get proTitle => isEs ? 'Citas y turnos Pro' : 'Appointments Pro';
+  String get proTitle => 'XpressBook Pro';
   String get proUnlockTitle => isEs ? 'Desbloquea Pro' : 'Unlock Pro';
   String get proPrice => isEs ? '2 USD · pago único' : 'USD 2 · one-time';
   String get proPriceHint => isEs

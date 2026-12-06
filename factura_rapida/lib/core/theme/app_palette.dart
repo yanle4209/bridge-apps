@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Paleta BuscandoAndo — identidad de marca de Factura Rápida (y de todas
+/// Paleta BuscandoAndo — identidad de marca de XpressInvoice (y de todas
 /// las apps del workspace). Tokens tomados de `PALETA_COLORES.txt`:
 ///
 ///  * Marca: amarillo `#FBBF24` en rellenos (CTA, sello Pro) con tinta

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_palette.dart';
 
-/// Temas claro y oscuro de Factura Rápida, sobre la paleta BuscandoAndo
+/// Temas claro y oscuro de XpressInvoice, sobre la paleta BuscandoAndo
 /// (`PALETA_COLORES.txt`), con la geometría del sistema Stripe
 /// (`DESIGN.md` en `awesome-design-md-main/design-md/stripe/`).
 ///

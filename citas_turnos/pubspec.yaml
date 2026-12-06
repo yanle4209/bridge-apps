@@ -1,5 +1,5 @@
 name: citas_turnos
-description: "Citas y turnos — agenda de citas con recordatorios, sin conexión."
+description: "XpressBook — agenda de citas con recordatorios, sin conexión."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -36,6 +36,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fonts/
+    - assets/brand_glyph.png
   # Roboto con los pesos del sistema de diseño (300 thin / 400 / 500 / 700).
   # El sistema del emulador solo trae Roboto-Regular, así que sin empaquetar
   # Light el peso 300 caería a Regular y perdería la firma tipográfica.

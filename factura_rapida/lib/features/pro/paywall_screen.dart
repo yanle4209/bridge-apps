@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/license/license.dart';
 import '../../core/storage/pro_store.dart';
+import '../../core/theme/app_palette.dart';
 import '../../l10n/app_strings.dart';
 
 /// Pantalla de pago: presenta las funciones Pro, abre el enlace de
@@ -75,12 +76,22 @@ class _PaywallScreenState extends State<PaywallScreen> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + bottomInset),
         children: [
-          // Encabezado: el mismo logo de marca del splash, más pequeño.
+          // Sello de marca, el mismo que el splash: cuadrado amarillo
+          // con el glifo XI en marrón.
           Center(
-            child: Image.asset(
-              'assets/logo.png',
-              width: 180,
-              filterQuality: FilterQuality.high,
+            child: Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                color: AppPalette.primary,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              padding: const EdgeInsets.all(20),
+              child: Image.asset(
+                'assets/brand_glyph.png',
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
             ),
           ),
           const SizedBox(height: 16),

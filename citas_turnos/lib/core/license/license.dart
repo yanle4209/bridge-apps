@@ -3,7 +3,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 
-/// Verificación de licencia "Citas y turnos Pro" sin servidor.
+/// Verificación de licencia "XpressBook Pro" sin servidor.
 ///
 /// Un código se compone de un payload aleatorio y un HMAC-SHA256
 /// calculado con el secreto de la app; quien paga recibe un código

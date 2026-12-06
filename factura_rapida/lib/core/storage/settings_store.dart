@@ -9,7 +9,7 @@ class SettingsStore extends ChangeNotifier {
   static const _keyLocale = 'locale';
   static const _keyTheme = 'themeMode';
 
-  String get appName => 'Factura Rápida';
+  String get appName => 'XpressInvoice';
 
   ThemeMode get themeMode {
     final v = _prefs.getString(_keyTheme);

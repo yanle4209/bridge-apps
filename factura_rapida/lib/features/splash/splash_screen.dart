@@ -86,12 +86,28 @@ class SplashScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Logo grande (657×365 recortado): solo se fija el
-                    // ancho para conservar la proporción original.
-                    Image.asset(
-                      'assets/logo.png',
-                      width: 260,
-                      filterQuality: FilterQuality.high,
+                    // Sello de marca: glifo XI en marrón sobre el
+                    // cuadrado amarillo (la firma de la paleta).
+                    Container(
+                      width: 112,
+                      height: 112,
+                      decoration: BoxDecoration(
+                        color: AppPalette.primary,
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: AppPalette.shadowLevel2,
+                            blurRadius: 18,
+                            offset: Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(24),
+                      child: Image.asset(
+                        'assets/brand_glyph.png',
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     Text(

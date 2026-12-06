@@ -55,7 +55,7 @@ class Reminder {
     }
     await _plugin.zonedSchedule(
       id: _id,
-      title: isEs ? 'Factura Rápida' : 'Quick Invoice',
+      title: 'XpressInvoice',
       body: isEs
           ? 'Es el día $targetDay: ¿ya emitiste las facturas de este mes?'
           : 'It is day $targetDay: have you issued this month’s invoices?',

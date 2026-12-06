@@ -38,6 +38,10 @@ class ConfirmationPdf {
     final bold = pw.Font.ttf(
       await rootBundle.load('assets/fonts/Roboto-Bold.ttf'),
     );
+    // Glifo de marca (XB): encabeza la confirmación cuando el negocio
+    // no ha subido su propio logo.
+    final brand = (await rootBundle.load('assets/brand_glyph.png')).buffer
+        .asUint8List();
     final theme = pw.ThemeData.withFont(base: regular, bold: bold);
     final isEs = strings.isEs;
     final money = Money(appointment.currency, isEs: isEs);
@@ -87,14 +91,30 @@ class ConfirmationPdf {
                                 ),
                             ],
                           )
-                        : pw.Text(
-                            businessName.isEmpty
-                                ? strings.appTitle
-                                : businessName,
-                            style: pw.TextStyle(
-                              fontSize: 20,
-                              fontWeight: pw.FontWeight.bold,
-                            ),
+                        : pw.Column(
+                            crossAxisAlignment: pw.CrossAxisAlignment.start,
+                            children: [
+                              // Sin logo propio, el glifo de marca (XB)
+                              // encabeza el documento.
+                              pw.Image(
+                                pw.MemoryImage(brand),
+                                height: 44,
+                                fit: pw.BoxFit.contain,
+                                alignment: pw.Alignment.centerLeft,
+                              ),
+                              pw.Padding(
+                                padding: const pw.EdgeInsets.only(top: 6),
+                                child: pw.Text(
+                                  businessName.isEmpty
+                                      ? strings.appTitle
+                                      : businessName,
+                                  style: pw.TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: pw.FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                   ),
                   pw.Text(
@@ -155,8 +175,8 @@ class ConfirmationPdf {
               pw.SizedBox(height: 4),
               pw.Text(
                 isEs
-                    ? 'Confirmación generada con Citas y turnos'
-                    : 'Confirmation generated with Appointments',
+                    ? 'Confirmación generada con XpressBook'
+                    : 'Confirmation generated with XpressBook',
                 style: pw.TextStyle(
                   fontSize: 9,
                   color: PdfColor.fromInt(AppPalette.inkMute.toARGB32()),

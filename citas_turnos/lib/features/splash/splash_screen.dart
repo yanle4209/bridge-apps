@@ -74,8 +74,8 @@ class SplashScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Sello de marca: icono de cita sobre el cuadrado
-                    // amarillo con tinta marrón (la firma de la paleta).
+                    // Sello de marca: glifo XB en marrón sobre el
+                    // cuadrado amarillo (la firma de la paleta).
                     Container(
                       width: 112,
                       height: 112,
@@ -90,10 +90,11 @@ class SplashScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: const Icon(
-                        Icons.event_available,
-                        size: 56,
-                        color: AppPalette.primaryDeep,
+                      padding: const EdgeInsets.all(24),
+                      child: Image.asset(
+                        'assets/brand_glyph.png',
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
                       ),
                     ),
                     const SizedBox(height: 24),

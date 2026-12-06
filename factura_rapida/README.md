@@ -1,6 +1,6 @@
-# factura_rapida
+# XpressInvoice
 
-Factura Rápida — crea facturas y compártelas en PDF sin conexión, en Android.
+XpressInvoice — crea facturas y compártelas en PDF sin conexión, en Android.
 
 ## Funcionalidad
 

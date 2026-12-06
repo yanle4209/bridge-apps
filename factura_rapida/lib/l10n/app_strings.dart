@@ -16,7 +16,7 @@ class AppStrings {
   bool get isEs => locale.languageCode == 'es';
 
   // Generales
-  String get appTitle => isEs ? 'Factura Rápida' : 'Quick Invoice';
+  String get appTitle => 'XpressInvoice';
   String get welcome => isEs ? 'Bienvenido' : 'Welcome';
   String get homeTitle => isEs ? 'Nueva factura' : 'New invoice';
   String get settings => isEs ? 'Ajustes' : 'Settings';
@@ -205,8 +205,8 @@ class AppStrings {
       isEs ? 'Respaldo listo para compartir' : 'Backup ready to share';
   String get backupImported => isEs ? 'Respaldo restaurado' : 'Backup restored';
   String get backupInvalid => isEs
-      ? 'Ese archivo no es un respaldo de Factura Rápida.'
-      : 'That file is not a Quick Invoice backup.';
+      ? 'Ese archivo no es un respaldo de XpressInvoice.'
+      : 'That file is not an XpressInvoice backup.';
   String get backupReplaceQuestion => isEs
       ? 'Se reemplazará todo lo guardado en este dispositivo por el '
             'contenido del respaldo. ¿Continuar?'

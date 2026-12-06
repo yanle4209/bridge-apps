@@ -76,8 +76,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + bottomInset),
         children: [
-          // Sello de marca, el mismo que el splash: cuadrado amarillo con
-          // tinta marrón (la firma de la paleta).
+          // Sello de marca, el mismo que el splash: cuadrado amarillo
+          // con el glifo XB en marrón.
           Center(
             child: Container(
               width: 88,
@@ -86,10 +86,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 color: AppPalette.primary,
                 borderRadius: BorderRadius.circular(22),
               ),
-              child: const Icon(
-                Icons.event_available,
-                size: 44,
-                color: AppPalette.primaryDeep,
+              padding: const EdgeInsets.all(20),
+              child: Image.asset(
+                'assets/brand_glyph.png',
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
               ),
             ),
           ),
