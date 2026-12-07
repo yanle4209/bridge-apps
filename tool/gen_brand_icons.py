@@ -47,6 +47,7 @@ BROWN = (0x51, 0x3E, 0x0C, 255)  # #513E0C
 APPS = {
     "factura_rapida": "XI",  # XpressInvoice
     "citas_turnos": "XB",  # XpressBook
+    "xpress_menu": "XM",  # XpressMenu
 }
 
 CANVAS = 1024
