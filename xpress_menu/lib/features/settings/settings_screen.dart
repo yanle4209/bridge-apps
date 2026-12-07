@@ -184,21 +184,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onTap: _editBusinessName,
                     ),
                     const Divider(height: 1),
-                    DropdownButtonFormField<String>(
-                      initialValue: config.currency,
-                      decoration: InputDecoration(
-                        labelText: s.currency,
-                        prefixIcon: const Icon(Icons.attach_money),
+                    // Inset: sin esto el campo va a sangre y su borde
+                    // dibuja una segunda línea encima de la de la Card.
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                      child: DropdownButtonFormField<String>(
+                        initialValue: config.currency,
+                        decoration: InputDecoration(
+                          labelText: s.currency,
+                          prefixIcon: const Icon(Icons.attach_money),
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: 'RD\$', child: Text('RD\$')),
+                          DropdownMenuItem(value: '\$', child: Text('\$')),
+                          DropdownMenuItem(value: '€', child: Text('€')),
+                        ],
+                        onChanged: (v) {
+                          if (v == null) return;
+                          menu.setConfig(config.copyWith(currency: v));
+                        },
                       ),
-                      items: const [
-                        DropdownMenuItem(value: 'RD\$', child: Text('RD\$')),
-                        DropdownMenuItem(value: '\$', child: Text('\$')),
-                        DropdownMenuItem(value: '€', child: Text('€')),
-                      ],
-                      onChanged: (v) {
-                        if (v == null) return;
-                        menu.setConfig(config.copyWith(currency: v));
-                      },
                     ),
                     const SizedBox(height: 8),
                     SwitchListTile(
